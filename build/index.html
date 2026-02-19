@@ -1,0 +1,3189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TourFlow - TLC World Tour 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #252540;
+            --bg-elevated: #2d2d4a;
+            --accent-primary: #7c3aed;
+            --accent-secondary: #4f46e5;
+            --accent-gradient: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #06b6d4 100%);
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --text-muted: #9ca3af;
+            --text-high-contrast: #e5e7eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --travel: #06b6d4;
+            --confirmed: #10b981;
+            --hold: #f59e0b;
+            --border: #374151;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Offline Banner */
+        .offline-banner {
+            position: sticky;
+            top: 0;
+            z-index: 150;
+            background: var(--danger);
+            color: white;
+            text-align: center;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+        }
+
+        body.offline .offline-banner {
+            display: block;
+        }
+
+        body.offline .header {
+            top: 36px;
+        }
+
+        /* App Container */
+        #app {
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hamburger {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-card);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .hamburger span {
+            width: 20px;
+            height: 2px;
+            background: var(--text-primary);
+            border-radius: 2px;
+            transition: transform 0.3s ease;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-date {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Bottom Tab Bar */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            border-top: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 12px;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            min-width: 60px;
+            min-height: 48px;
+        }
+
+        .tab-item.active {
+            background: var(--bg-elevated);
+        }
+
+        .tab-item svg {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+        }
+
+        .tab-item span {
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .tab-item.active span {
+            color: var(--accent-primary);
+        }
+
+        /* Screen Container */
+        .screen {
+            display: none;
+            padding: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 20px;
+            min-height: 48px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: #000;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Quick Actions Grid */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .quick-action {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 8px;
+            min-height: 72px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid var(--border);
+        }
+
+        .quick-action:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-primary);
+        }
+
+        .quick-action svg {
+            width: 28px;
+            height: 28px;
+            margin-bottom: 8px;
+            color: var(--accent-primary);
+        }
+
+        .quick-action span {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        /* Show Card */
+        .show-card {
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border-left: 4px solid var(--accent-primary);
+        }
+
+        .show-city {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .show-venue {
+            font-size: 15px;
+            color: var(--text-high-contrast);
+            margin-bottom: 16px;
+        }
+
+        .show-times {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .time-item {
+            text-align: center;
+            padding: 12px;
+            background: var(--bg-card);
+            border-radius: 8px;
+        }
+
+        .time-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .time-value {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-confirmed {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--confirmed);
+        }
+
+        .status-hold {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .status-travel {
+            background: rgba(6, 182, 212, 0.2);
+            color: var(--travel);
+        }
+
+        /* Info Cards */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .info-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .info-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .info-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .info-content h4 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .info-content p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Calendar */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .calendar-month {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .calendar-nav button {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-card);
+            border: none;
+            border-radius: 8px;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            padding: 8px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            min-height: 48px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .calendar-day:hover {
+            background: var(--bg-card);
+        }
+
+        .calendar-day.today {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .calendar-day.has-show::after {
+            content: '';
+            width: 4px;
+            height: 4px;
+            background: var(--success);
+            border-radius: 50%;
+            position: absolute;
+            bottom: 4px;
+        }
+
+        .calendar-day.selected {
+            border: 2px solid var(--accent-primary);
+        }
+
+        /* Lists */
+        .list-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            min-height: 60px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .list-item:hover {
+            background: var(--bg-elevated);
+        }
+
+        .list-avatar {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-elevated);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: 600;
+        }
+
+        .list-content {
+            flex: 1;
+        }
+
+        .list-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .list-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .list-action {
+            color: var(--text-muted);
+        }
+
+        /* Search Bar */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .search-bar svg {
+            width: 20px;
+            height: 20px;
+            color: var(--text-muted);
+            margin-right: 12px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-bar input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 16px;
+            background: var(--bg-card);
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-elevated);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-gradient);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* Budget Card */
+        .budget-card {
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .budget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .budget-amount {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .budget-spent {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 24px 24px 0 0;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 16px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: var(--bg-secondary);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-card);
+            border: none;
+            border-radius: 50%;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            padding: 16px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent-primary);
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23a0aec0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+
+        /* Side Drawer */
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 300;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .drawer-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 300px;
+            background: var(--bg-secondary);
+            z-index: 301;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .drawer-overlay.active .drawer {
+            transform: translateX(0);
+        }
+
+        .drawer-header {
+            padding: 20px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .drawer-logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .drawer-menu {
+            padding: 16px;
+        }
+
+        .drawer-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            min-height: 48px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+        }
+
+        .drawer-item:hover {
+            background: var(--bg-card);
+        }
+
+        .drawer-item.active {
+            background: var(--bg-elevated);
+        }
+
+        .drawer-item svg {
+            width: 22px;
+            height: 22px;
+            margin-right: 14px;
+            color: var(--text-secondary);
+        }
+
+        .drawer-item.active svg {
+            color: var(--accent-primary);
+        }
+
+        .drawer-item span {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* Swipeable Date Navigation */
+        .date-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            padding: 4px 0;
+            scrollbar-width: none;
+        }
+
+        .date-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .date-chip {
+            padding: 10px 16px;
+            min-height: 48px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .date-chip:hover {
+            background: var(--bg-elevated);
+        }
+
+        .date-chip.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .date-chip .day-name {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .date-chip .date-num {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        /* Expense Item */
+        .expense-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .expense-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+
+        .expense-content {
+            flex: 1;
+        }
+
+        .expense-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .expense-category {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .expense-amount {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        /* QR Scanner Simulation */
+        .qr-scanner {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .qr-frame {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            border: 3px dashed var(--accent-primary);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .qr-frame::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-primary);
+            animation: scan 2s infinite linear;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            50% { top: calc(100% - 2px); }
+            100% { top: 0; }
+        }
+
+        /* Route Visualization */
+        .route-map {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .route-stops {
+            position: relative;
+        }
+
+        .route-stop {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .route-stop:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 28px;
+            bottom: -20px;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .route-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--bg-elevated);
+            border: 2px solid var(--accent-primary);
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .route-stop-content h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .route-stop-content p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Long Haul Planner */
+        .haul-card {
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .haul-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .haul-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .haul-stats {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .hotel-tiers {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .hotel-tier {
+            padding: 10px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .hotel-tier:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .hotel-tier.selected {
+            border-color: var(--accent-primary);
+            background: var(--bg-elevated);
+        }
+
+        .hotel-tier-name {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .hotel-tier-price {
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* Import Zone */
+        .import-zone {
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .import-zone:hover {
+            border-color: var(--accent-primary);
+            background: var(--bg-card);
+        }
+
+        .import-zone.dragover {
+            border-color: var(--accent-primary);
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .import-zone svg {
+            width: 48px;
+            height: 48px;
+            color: var(--accent-primary);
+            margin-bottom: 16px;
+        }
+
+        .import-zone h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .import-zone p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Profile Section */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            margin-bottom: 16px;
+        }
+
+        .profile-avatar {
+            width: 64px;
+            height: 64px;
+            background: var(--accent-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .profile-info h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .profile-info p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Team Member */
+        .team-member {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .team-avatar {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-elevated);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: 600;
+        }
+
+        .team-role {
+            font-size: 11px;
+            color: var(--accent-primary);
+            margin-top: 2px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Checkbox */
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox input {
+            display: none;
+        }
+
+        .checkbox-box {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox input:checked + .checkbox-box {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .checkbox input:checked + .checkbox-box svg {
+            display: block;
+        }
+
+        .checkbox-box svg {
+            width: 14px;
+            height: 14px;
+            color: white;
+            display: none;
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            padding: 4px 0;
+        }
+
+        .filter-tab {
+            padding: 10px 16px;
+            min-height: 48px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            font-size: 13px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            color: var(--text-secondary);
+        }
+
+        .filter-tab:hover {
+            background: var(--bg-elevated);
+        }
+
+        .filter-tab.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        /* Advance Email */
+        .email-preview {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            font-family: Arial, sans-serif;
+        }
+
+        .email-header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+
+        .email-to {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .email-subject {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .email-body {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        /* DOT Warning */
+        .dot-warning {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid var(--danger);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .dot-warning svg {
+            width: 20px;
+            height: 20px;
+            color: var(--danger);
+            flex-shrink: 0;
+        }
+
+        .dot-warning-content h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--danger);
+            margin-bottom: 4px;
+        }
+
+        .dot-warning-content p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Weather Card */
+        .weather-card {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .weather-icon {
+            font-size: 32px;
+        }
+
+        .weather-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .weather-info p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-elevated);
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            z-index: 400;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .toast.info {
+            border-left: 4px solid var(--accent-primary);
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 15, 26, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, rgba(45,45,74,0.5) 25%, rgba(60,60,92,0.6) 50%, rgba(45,45,74,0.5) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.2s infinite;
+            border-radius: 10px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Swipe Check-in */
+        .list-item.swipe-ready {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .list-item .swipe-action {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 90px;
+            background: var(--success);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .list-item.swiping {
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        /* Print (Day Sheet Export) */
+        @media print {
+            body { background: white; color: black; }
+            .tab-bar, .drawer, .drawer-overlay, .header, .quick-actions, .filter-tabs, .btn, .modal-overlay, .toast, .offline-banner { display: none !important; }
+            .screen { padding: 0; }
+            .card, .show-card { border: none; box-shadow: none; }
+        }
+
+        /* Animations */
+        .slide-up {
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Back Button */
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 0;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .back-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* Helper Classes */
+        .text-success { color: var(--success); }
+        .text-warning { color: var(--warning); }
+        .text-danger { color: var(--danger); }
+        .text-muted { color: var(--text-muted); }
+        .mb-0 { margin-bottom: 0; }
+        .mb-8 { margin-bottom: 8px; }
+        .mb-12 { margin-bottom: 12px; }
+        .mb-16 { margin-bottom: 16px; }
+        .mt-12 { margin-top: 12px; }
+        .mt-16 { margin-top: 16px; }
+        .text-center { text-align: center; }
+        .font-bold { font-weight: 700; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Offline Indicator -->
+        <div class="offline-banner" id="offlineBanner">You're offline. Changes will sync when you're back online.</div>
+
+        <!-- Drawer Overlay -->
+        <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+
+        <!-- Side Drawer -->
+        <div class="drawer">
+            <div class="drawer-header">
+                <div class="drawer-logo">TourFlow</div>
+            </div>
+            <div class="drawer-menu">
+                <div class="drawer-item active" data-screen="daySheet" onclick="navigateTo('daySheet'); closeDrawer();">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span>Day Sheet</span>
+                </div>
+                <div class="drawer-item" data-screen="calendar" onclick="navigateTo('calendar'); closeDrawer();">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span>Calendar</span>
+                </div>
+                <div class="drawer-item" data-screen="guestList" onclick="navigateTo('guestList'); closeDrawer();">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>Guest List</span>
+                </div>
+                <div class="drawer-item" data-screen="expenses" onclick="navigateTo('expenses'); closeDrawer();">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <span>Expenses</span>
+                </div>
+                <div class="drawer-item" data-screen="advance" onclick="navigateTo('advance'); closeDrawer();">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                    <span>Smart Advance</span>
+                </div>
+                <div class="drawer-item" data-screen="route" onclick="navigateTo('route'); closeDrawer();">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                    </svg>
+                    <span>Route Optimizer</span>
+                </div>
+                <div class="drawer-item" data-screen="longHaul" onclick="navigateTo('longHaul'); closeDrawer();">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="3" width="15" height="13"></rect>
+                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                    </svg>
+                    <span>Long Haul Planner</span>
+                </div>
+                <div class="drawer-item" data-screen="import" onclick="navigateTo('import'); closeDrawer();">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <span>Import Tour</span>
+                </div>
+                <div class="drawer-item" data-screen="profile" onclick="navigateTo('profile'); closeDrawer();">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>Profile</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="hamburger" onclick="toggleDrawer()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <div>
+                    <div class="logo">TourFlow</div>
+                    <div class="header-date" id="headerDate">Feb 17, 2026</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Day Sheet Screen -->
+        <div class="screen active" id="daySheet">
+            <div class="date-nav" id="dateNav"></div>
+
+            <div class="section-header">
+                <div class="section-title">Today's Sheet</div>
+                <button class="btn btn-sm btn-secondary" onclick="exportDaySheetPDF()">Export PDF</button>
+            </div>
+
+            <div class="show-card" id="currentShow">
+                <div class="show-city">New York, NY</div>
+                <div class="show-venue">Madison Square Garden</div>
+                <div class="show-times">
+                    <div class="time-item">
+                        <div class="time-label">Load In</div>
+                        <div class="time-value">12:00 PM</div>
+                    </div>
+                    <div class="time-item">
+                        <div class="time-label">Doors</div>
+                        <div class="time-value">6:00 PM</div>
+                    </div>
+                    <div class="time-item">
+                        <div class="time-label">Show</div>
+                        <div class="time-value">8:00 PM</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <div class="quick-action" onclick="navigateTo('guestList')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                    </svg>
+                    <span>Guest List</span>
+                </div>
+                <div class="quick-action" onclick="navigateTo('expenses')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <span>Expenses</span>
+                </div>
+                <div class="quick-action" onclick="navigateTo('advance')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                    <span>Advance</span>
+                </div>
+                <div class="quick-action" onclick="navigateTo('route')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                    </svg>
+                    <span>Route</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Hotel Info</div>
+                    <span class="status-badge status-confirmed">Confirmed</span>
+                </div>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5m-4 0h4"></path>
+                            </svg>
+                        </div>
+                        <div class="info-content">
+                            <h4>The Peninsula</h4>
+                            <p>700 5th Ave, NYC</p>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                            </svg>
+                        </div>
+                        <div class="info-content">
+                            <h4>Room 2401</h4>
+                            <p>Check-in: 3:00 PM</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Bus Info</div>
+                </div>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="1" y="3" width="15" height="13"></rect>
+                                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                            </svg>
+                        </div>
+                        <div class="info-content">
+                            <h4>Coach USA</h4>
+                            <p>Bus #42</p>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                        </div>
+                        <div class="info-content">
+                            <h4>Call Time</h4>
+                            <p>10:00 AM</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Next Show</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon" style="background: var(--accent-gradient);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                    </div>
+                    <div class="info-content">
+                        <h4>Boston, MA - Feb 19</h4>
+                        <p>TD Garden • 8:00 PM</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Screen -->
+        <div class="screen" id="calendar">
+            <div class="calendar-header">
+                <div class="calendar-month" id="calendarMonth">February 2026</div>
+                <div class="calendar-nav">
+                    <button onclick="changeMonth(-1)">←</button>
+                    <button onclick="changeMonth(1)">→</button>
+                </div>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterCalendar('all')">All</button>
+                <button class="filter-tab" onclick="filterCalendar('confirmed')">Confirmed</button>
+                <button class="filter-tab" onclick="filterCalendar('hold')">Hold</button>
+                <button class="filter-tab" onclick="filterCalendar('travel')">Travel</button>
+            </div>
+            <div class="section-header">
+                <div class="section-title">Upcoming Shows</div>
+            </div>
+            <div id="upcomingShows"></div>
+        </div>
+
+        <!-- Guest List Screen -->
+        <div class="screen" id="guestList">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="guestTotal">156</div>
+                    <div class="stat-label">Total</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="guestChecked">89</div>
+                    <div class="stat-label">Checked In</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="guestRemaining">67</div>
+                    <div class="stat-label">Remaining</div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 16px;">
+                <button class="btn btn-primary btn-block" onclick="openModal('qrScanner')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    Scan QR Code
+                </button>
+            </div>
+
+            <div class="search-bar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="guestSearch" placeholder="Search guests..." oninput="filterGuests()">
+            </div>
+
+            <div id="guestListContainer"></div>
+        </div>
+
+        <!-- Expenses Screen -->
+        <div class="screen" id="expenses">
+            <div class="budget-card">
+                <div class="budget-header">
+                    <div>
+                        <div class="budget-amount">$24,580</div>
+                        <div class="budget-spent">of $50,000 budget</div>
+                    </div>
+                    <div class="stat-item" style="background: transparent; padding: 0;">
+                        <div class="stat-value" style="font-size: 24px;">49%</div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 49%"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--text-secondary);">
+                    <span>$0</span>
+                    <span>$25,000</span>
+                    <span>$50,000</span>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 16px;">
+                <button class="btn btn-primary btn-block" onclick="openModal('addExpense')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add Expense
+                </button>
+            </div>
+
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterExpenses('all')">All</button>
+                <button class="filter-tab" onclick="filterExpenses('food')">Food</button>
+                <button class="filter-tab" onclick="filterExpenses('transport')">Transport</button>
+                <button class="filter-tab" onclick="filterExpenses('equipment')">Equipment</button>
+            </div>
+
+            <div id="expensesContainer"></div>
+        </div>
+
+        <!-- Smart Advance Screen -->
+        <div class="screen" id="advance">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Venue Information</div>
+                    <span class="status-badge status-confirmed">Confirmed</span>
+                </div>
+                <div class="info-card" style="margin-bottom: 12px;">
+                    <div class="info-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                    </div>
+                    <div class="info-content">
+                        <h4>Madison Square Garden</h4>
+                        <p>4 Pennsylvania Plaza, New York, NY</p>
+                    </div>
+                </div>
+                <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+                    <p><strong>Capacity:</strong> 20,000</p>
+                    <p><strong>Contact:</strong> John Smith - Venue Manager</p>
+                    <p><strong>Phone:</strong> (212) 465-6500</p>
+                    <p><strong>Load-in:</strong> 12:00 PM via 7th Ave</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">AI-Generated Advance Email</div>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-sm btn-secondary" onclick="openModal('editEmail')">Edit</button>
+                        <button class="btn btn-sm btn-primary" onclick="emailAdvance()">Email Advance</button>
+                    </div>
+                </div>
+                <div class="email-preview" id="emailPreview">
+                    <div class="email-header">
+                        <div class="email-to">To: john.smith@msg.com</div>
+                        <div class="email-subject">TLC World Tour 2026 - Advance Info for Feb 17</div>
+                    </div>
+                    <div class="email-body">
+                        <p>Hi John,</p>
+                        <p>Thank you for hosting TLC on the World Tour 2026! Here are the advance details for our show on February 17th:</p>
+                        <p><strong>Technical:</strong><br>
+                        Load-in: 12:00 PM<br>
+                        Sound check: 2:00 PM<br>
+                        Doors: 6:00 PM<br>
+                        Show: 8:00 PM</p>
+                        <p><strong>Requirements:</strong><br>
+                        - Full PA system<br>
+                        - Stage monitoring (12 wedges)<br>
+                        - Backline amps/drums provided<br>
+                        - Green room with catering for 25</p>
+                        <p>Looking forward to another great show!</p>
+                        <p>Best regards,<br>TLC Tour Management</p>
+                    </div>
+                </div>
+                <button class="btn btn-success btn-block" onclick="emailAdvance()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                    Send Advance Email
+                </button>
+            </div>
+        </div>
+
+        <!-- Route Optimizer Screen -->
+        <div class="screen" id="route">
+            <div class="route-map">
+                <div class="route-stops" id="routeStops"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Route Analysis</div>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="color: var(--text-secondary);">Total Distance</span>
+                        <span style="font-weight: 600;">2,450 miles</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="color: var(--text-secondary);">Est. Duration</span>
+                        <span style="font-weight: 600;">42 hours</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-secondary);">Fuel Cost (Est.)</span>
+                        <span style="font-weight: 600;">$890</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Cost Comparison</div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div style="padding: 16px; background: var(--bg-card); border-radius: 12px;">
+                        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Current Route</div>
+                        <div style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">$1,240</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Direct routes + overnight stays</div>
+                    </div>
+                    <div style="padding: 16px; background: var(--bg-elevated); border-radius: 12px; border: 2px solid var(--success);">
+                        <div style="font-size: 12px; color: var(--success); margin-bottom: 4px;">Optimized Route</div>
+                        <div style="font-size: 20px; font-weight: 700; color: var(--success); margin-bottom: 8px;">$980</div>
+                        <div style="font-size: 11px; color: var(--text-secondary);">Consolidated stops + efficient routing</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="dot-warning">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <div class="dot-warning-content">
+                        <h4>Long Haul Alert</h4>
+                        <p>NYC to Boston is 4.5 hours - within DOT limits. No special planning required.</p>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="navigateTo('longHaul')">
+                    Open Long Haul Planner
+                </button>
+            </div>
+        </div>
+
+        <!-- Long Haul Planner Screen -->
+        <div class="screen" id="longHaul">
+            <div class="haul-card">
+                <div class="haul-header">
+                    <div>
+                        <div class="haul-title">NYC → LA Route</div>
+                        <div class="haul-stats">3,280 miles • 5 days</div>
+                    </div>
+                    <span class="status-badge status-travel">In Progress</span>
+                </div>
+
+                <div class="route-stops" id="longHaulStops"></div>
+
+                <div class="hotel-tiers">
+                    <div class="hotel-tier" onclick="selectHotelTier(this, 'dayroom')">
+                        <div class="hotel-tier-name">Day Room</div>
+                        <div class="hotel-tier-price">$120</div>
+                    </div>
+                    <div class="hotel-tier selected" onclick="selectHotelTier(this, 'budget')">
+                        <div class="hotel-tier-name">Budget</div>
+                        <div class="hotel-tier-price">$180</div>
+                    </div>
+                    <div class="hotel-tier" onclick="selectHotelTier(this, 'mid')">
+                        <div class="hotel-tier-name">Mid</div>
+                        <div class="hotel-tier-price">$280</div>
+                    </div>
+                    <div class="hotel-tier" onclick="selectHotelTier(this, 'premium')">
+                        <div class="hotel-tier-name">Premium</div>
+                        <div class="hotel-tier-price">$450</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Stop Details - Day 2</div>
+                </div>
+                <div class="info-card" style="margin-bottom: 12px;">
+                    <div class="info-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                    </div>
+                    <div class="info-content">
+                        <h4>Indianapolis, IN</h4>
+                        <p>Stopover: 10 hours</p>
+                    </div>
+                </div>
+                <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px;">
+                    <p><strong>Reason:</strong> Strategic midpoint between NYC and Kansas City. Avoids longer drives.</p>
+                    <p><strong>Recommended Hotel:</strong> Hyatt Place Indianapolis Airport</p>
+                </div>
+                <div class="weather-card">
+                    <div class="weather-icon">☀️</div>
+                    <div class="weather-info">
+                        <h4>45°F Sunny</h4>
+                        <p>Good driving conditions expected</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dot-warning">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <div class="dot-warning-content">
+                    <h4>DOT Compliance</h4>
+                    <p>All planned stops comply with hours-of-service regulations. Driver rest requirements met.</p>
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="toast('Long haul plan saved!', 'success')">
+                Save Long Haul Plan
+            </button>
+        </div>
+
+        <!-- Import Tour Screen -->
+        <div class="screen" id="import">
+            <div class="card" style="margin-bottom: 16px;">
+                <div class="section-header">
+                    <div class="section-title">Current Tour</div>
+                </div>
+                <div class="profile-header" style="padding: 16px;">
+                    <div class="profile-avatar">TL</div>
+                    <div class="profile-info">
+                        <h2>TLC World Tour 2026</h2>
+                        <p>6 shows • 3 weeks</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="import-zone" id="importZone" onclick="document.getElementById('fileInput').click()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <h3>Import Tour Data</h3>
+                <p>Drop CSV/JSON file here or click to browse</p>
+                <input type="file" id="fileInput" accept=".csv,.json" style="display: none;" onchange="handleFileUpload(event)">
+            </div>
+
+            <div id="importPreview" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Import Preview</div>
+                        <span class="status-badge status-confirmed">Ready</span>
+                    </div>
+                    <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+                        <p><strong>File:</strong> tour_data_2026.csv</p>
+                        <p><strong>Entries:</strong> 24 rows detected</p>
+                        <p><strong>Fields:</strong> Date, City, Venue, Time, Status</p>
+                    </div>
+                    <div class="progress-bar" style="margin: 16px 0;">
+                        <div class="progress-fill" style="width: 100%"></div>
+                    </div>
+                    <div style="font-size: 12px; color: var(--success); margin-bottom: 16px;">✓ All fields matched successfully</div>
+                    <button class="btn btn-success btn-block" onclick="confirmImport()">
+                        Confirm Import
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Screen -->
+        <div class="screen" id="profile">
+            <div class="profile-header">
+                <div class="profile-avatar">TL</div>
+                <div class="profile-info">
+                    <h2>TLC World Tour 2026</h2>
+                    <p>Tour Manager: Sarah Johnson</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value">6</div>
+                    <div class="stat-label">Shows</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">Weeks</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">$24K</div>
+                    <div class="stat-label">Spent</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Team Members</div>
+                </div>
+                <div id="teamList"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Actions</div>
+                </div>
+                <div class="list-item" onclick="navigateTo('import')">
+                    <div class="list-avatar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                    </div>
+                    <div class="list-content">
+                        <div class="list-title">Import Tour Data</div>
+                        <div class="list-subtitle">Load from CSV or JSON</div>
+                    </div>
+                </div>
+                <div class="list-item" onclick="toast('Tour data exported!', 'success')">
+                    <div class="list-avatar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                    </div>
+                    <div class="list-content">
+                        <div class="list-title">Export Tour Data</div>
+                        <div class="list-subtitle">Download as CSV/JSON</div>
+                    </div>
+                </div>
+                <div class="list-item" onclick="clearData()">
+                    <div class="list-avatar" style="background: rgba(239, 68, 68, 0.2);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px; color: var(--danger);">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                    </div>
+                    <div class="list-content">
+                        <div class="list-title">Clear Data</div>
+                        <div class="list-subtitle">Reset to defaults</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Tab Bar -->
+        <nav class="tab-bar">
+            <div class="tab-item active" data-screen="daySheet" onclick="navigateTo('daySheet')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Today</span>
+            </div>
+            <div class="tab-item" data-screen="calendar" onclick="navigateTo('calendar')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Calendar</span>
+            </div>
+            <div class="tab-item" data-screen="guestList" onclick="navigateTo('guestList')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                </svg>
+                <span>Guests</span>
+            </div>
+            <div class="tab-item" data-screen="expenses" onclick="navigateTo('expenses')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+                <span>Expenses</span>
+            </div>
+            <div class="tab-item" data-screen="profile" onclick="navigateTo('profile')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>Profile</span>
+            </div>
+        </nav>
+
+        <!-- QR Scanner Modal -->
+        <div class="modal-overlay" id="qrScanner">
+            <div class="modal">
+                <div class="modal-header">
+                    <div class="modal-title">Scan Guest QR Code</div>
+                    <button class="modal-close" onclick="closeModal('qrScanner')">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="qr-scanner">
+                        <div class="qr-frame">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 48px; height: 48px; color: var(--text-muted);">
+                                <rect x="3" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="3" width="7" height="7"></rect>
+                                <rect x="14" y="14" width="7" height="7"></rect>
+                                <rect x="3" y="14" width="7" height="7"></rect>
+                            </svg>
+                        </div>
+                        <p style="color: var(--text-secondary);">Position QR code within frame</p>
+                    </div>
+                    <div class="card" style="margin-bottom: 0;">
+                        <p style="font-size: 13px; color: var(--text-secondary); text-align: center;">
+                            Or enter confirmation code manually
+                        </p>
+                        <div style="display: flex; gap: 8px; margin-top: 12px;">
+                            <input type="text" class="form-input" placeholder="Enter code..." id="manualCode">
+                            <button class="btn btn-primary" onclick="manualCheckIn()">Check In</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Expense Modal -->
+        <div class="modal-overlay" id="addExpense">
+            <div class="modal">
+                <div class="modal-header">
+                    <div class="modal-title">Add Expense</div>
+                    <button class="modal-close" onclick="closeModal('addExpense')">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-input form-select" id="expenseCategory">
+                            <option value="food">Food & Dining</option>
+                            <option value="transport">Transport</option>
+                            <option value="equipment">Equipment</option>
+                            <option value="hotel">Hotel</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <input type="text" class="form-input" placeholder="What was this for?" id="expenseDesc">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Amount ($)</label>
+                        <input type="number" class="form-input" placeholder="0.00" id="expenseAmount">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Receipt Photo</label>
+                        <div class="import-zone" style="padding: 20px;" onclick="simulateOCR()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 32px; height: 32px;">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                            <p style="font-size: 13px; margin-top: 8px;">Tap to capture receipt</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="addExpense()">Add Expense</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Email Modal -->
+        <div class="modal-overlay" id="editEmail">
+            <div class="modal">
+                <div class="modal-header">
+                    <div class="modal-title">Edit Advance Email</div>
+                    <button class="modal-close" onclick="closeModal('editEmail')">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Recipient</label>
+                        <input type="email" class="form-input" value="john.smith@msg.com" id="emailRecipient">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subject</label>
+                        <input type="text" class="form-input" value="TLC World Tour 2026 - Advance Info for Feb 17" id="emailSubject">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Message</label>
+                        <textarea class="form-input" rows="10" id="emailBody">Hi John,
+
+Thank you for hosting TLC on the World Tour 2026! Here are the advance details for our show on February 17th:
+
+Technical:
+Load-in: 12:00 PM
+Sound check: 2:00 PM
+Doors: 6:00 PM
+Show: 8:00 PM
+
+Requirements:
+- Full PA system
+- Stage monitoring (12 wedges)
+- Backline amps/drums provided
+- Green room with catering for 25
+
+Looking forward to another great show!
+
+Best regards,
+TLC Tour Management</textarea>
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="saveEmailEdit()">Save & Preview</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div class="toast" id="toast">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span id="toastMessage">Success!</span>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <script>
+        // Demo Data
+        const demoData = {
+            tour: {
+                name: 'TLC World Tour 2026',
+                manager: 'Sarah Johnson',
+                startDate: '2026-02-17',
+                endDate: '2026-03-10',
+                budget: 50000
+            },
+            shows: [
+                { id: 1, date: '2026-02-17', city: 'New York', venue: 'Madison Square Garden', loadIn: '12:00', doors: '18:00', showTime: '20:00', status: 'confirmed', type: 'show' },
+                { id: 2, date: '2026-02-19', city: 'Boston', venue: 'TD Garden', loadIn: '14:00', doors: '18:30', showTime: '20:00', status: 'confirmed', type: 'show' },
+                { id: 3, date: '2026-02-21', city: 'Chicago', venue: 'United Center', loadIn: '12:00', doors: '18:00', showTime: '20:00', status: 'confirmed', type: 'show' },
+                { id: 4, date: '2026-02-24', city: 'Dallas', venue: 'American Airlines Center', loadIn: '14:00', doors: '19:00', showTime: '20:30', status: 'hold', type: 'show' },
+                { id: 5, date: '2026-02-27', city: 'Los Angeles', venue: 'Crypto.com Arena', loadIn: '12:00', doors: '18:00', showTime: '20:00', status: 'confirmed', type: 'show' },
+                { id: 6, date: '2026-03-02', city: 'Seattle', venue: 'Climate Pledge Arena', loadIn: '14:00', doors: '18:30', showTime: '20:00', status: 'confirmed', type: 'show' },
+                { id: 7, date: '2026-02-18', city: 'Travel Day', venue: 'Bus to Boston', status: 'travel', type: 'travel' },
+                { id: 8, date: '2026-02-20', city: 'Travel Day', venue: 'Bus to Chicago', status: 'travel', type: 'travel' }
+            ],
+            guests: [
+                { id: 1, name: 'John Davis', email: 'john@email.com', status: 'checked', plusOne: 0, confirmation: 'GL001' },
+                { id: 2, name: 'Sarah Williams', email: 'sarah@email.com', status: 'pending', plusOne: 1, confirmation: 'GL002' },
+                { id: 3, name: 'Mike Johnson', email: 'mike@email.com', status: 'checked', plusOne: 0, confirmation: 'GL003' },
+                { id: 4, name: 'Emily Brown', email: 'emily@email.com', status: 'pending', plusOne: 2, confirmation: 'GL004' },
+                { id: 5, name: 'Chris Wilson', email: 'chris@email.com', status: 'checked', plusOne: 1, confirmation: 'GL005' },
+                { id: 6, name: 'Amanda Taylor', email: 'amanda@email.com', status: 'pending', plusOne: 0, confirmation: 'GL006' },
+                { id: 7, name: 'David Martinez', email: 'david@email.com', status: 'checked', plusOne: 1, confirmation: 'GL007' },
+                { id: 8, name: 'Lisa Anderson', email: 'lisa@email.com', status: 'pending', plusOne: 0, confirmation: 'GL008' },
+                { id: 9, name: 'James Thomas', email: 'james@email.com', status: 'checked', plusOne: 0, confirmation: 'GL009' },
+                { id: 10, name: 'Jennifer Garcia', email: 'jennifer@email.com', status: 'pending', plusOne: 1, confirmation: 'GL010' }
+            ],
+            expenses: [
+                { id: 1, category: 'food', description: 'Crew lunch NYC', amount: 245, date: '2026-02-17' },
+                { id: 2, category: 'transport', description: 'Fuel Boston', amount: 180, date: '2026-02-18' },
+                { id: 3, category: 'hotel', description: 'Hotel Boston', amount: 450, date: '2026-02-18' },
+                { id: 4, category: 'equipment', description: 'Cable replacements', amount: 320, date: '2026-02-19' },
+                { id: 5, category: 'food', description: 'Catering Chicago', amount: 580, date: '2026-02-21' },
+                { id: 6, category: 'transport', description: 'Tolls', amount: 45, date: '2026-02-20' },
+                { id: 7, category: 'other', description: 'Misc supplies', amount: 125, date: '2026-02-17' }
+            ],
+            team: [
+                { name: 'Sarah Johnson', role: 'Tour Manager', initials: 'SJ' },
+                { name: 'Mike Chen', role: 'Production Manager', initials: 'MC' },
+                { name: 'Lisa Park', role: 'Stage Manager', initials: 'LP' },
+                { name: 'David Ross', role: 'Lighting Director', initials: 'DR' },
+                { name: 'Emily White', role: 'Sound Engineer', initials: 'EW' },
+                { name: 'James Lee', role: 'Security Lead', initials: 'JL' }
+            ],
+            longHaulStops: [
+                { city: 'New York, NY', day: 'Day 1', time: '8:00 AM', hotel: 'Marriott Marquis', reason: 'Departure point' },
+                { city: 'Indianapolis, IN', day: 'Day 2', time: '6:00 PM', hotel: 'Hyatt Place', reason: 'Midpoint stop - strategic rest' },
+                { city: 'Kansas City, MO', day: 'Day 3', time: '5:30 PM', hotel: 'Hilton Garden Inn', reason: 'Overnight recovery' },
+                { city: 'Amarillo, TX', day: 'Day 4', time: '7:00 PM', hotel: 'Holiday Inn', reason: 'Extended drive completion' },
+                { city: 'Los Angeles, CA', day: 'Day 5', time: '2:00 PM', hotel: 'Sofitel LA', reason: 'Final destination' }
+            ]
+        };
+
+        // State
+        let state = {
+            currentDate: new Date('2026-02-17'),
+            selectedDate: new Date('2026-02-17'),
+            currentScreen: 'daySheet',
+            guests: [...demoData.guests],
+            expenses: [...demoData.expenses],
+            calendarFilter: 'all',
+            expenseFilter: 'all'
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            initDateNav();
+            renderCalendar();
+            renderGuestList();
+            renderExpenses();
+            renderUpcomingShows();
+            renderTeam();
+            renderRouteStops();
+            renderLongHaulStops();
+            updateHeaderDate();
+            updateOfflineStatus();
+            registerServiceWorker();
+            setupSwipeToCheckIn();
+        });
+
+        // State Management
+        function loadState() {
+            const saved = localStorage.getItem('tourflow_state');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state = { ...state, ...parsed };
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('tourflow_state', JSON.stringify(state));
+        }
+
+        // Loading + Skeleton Helpers
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('active');
+        }
+
+        function renderSkeleton(containerId, rows = 3) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = Array.from({ length: rows }).map(() => `
+                <div class="list-item">
+                    <div class="list-avatar skeleton"></div>
+                    <div class="list-content" style="width: 100%;">
+                        <div class="skeleton" style="height: 12px; width: 50%; margin-bottom: 8px;"></div>
+                        <div class="skeleton" style="height: 10px; width: 70%;"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Offline + Service Worker
+        function updateOfflineStatus() {
+            document.body.classList.toggle('offline', !navigator.onLine);
+        }
+
+        window.addEventListener('online', updateOfflineStatus);
+        window.addEventListener('offline', updateOfflineStatus);
+
+        function registerServiceWorker() {
+            if (!('serviceWorker' in navigator)) return;
+            const swCode = `
+                const CACHE_NAME = 'tourflow-v1';
+                const ASSETS = ['./'];
+
+                self.addEventListener('install', (event) => {
+                    event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
+                    self.skipWaiting();
+                });
+
+                self.addEventListener('activate', (event) => {
+                    event.waitUntil(
+                        caches.keys().then(keys => Promise.all(keys.map(key => key !== CACHE_NAME && caches.delete(key))))
+                    );
+                    self.clients.claim();
+                });
+
+                self.addEventListener('fetch', (event) => {
+                    event.respondWith(
+                        caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
+                            const copy = response.clone();
+                            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+                            return response;
+                        }).catch(() => cached))
+                    );
+                });
+            `;
+
+            const blob = new Blob([swCode], { type: 'text/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+
+            navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+
+        // Swipe-to-Check-In
+        function setupSwipeToCheckIn() {
+            const container = document.getElementById('guestListContainer');
+            if (!container) return;
+            let startX = 0;
+            let swiping = false;
+            let targetItem = null;
+
+            container.addEventListener('touchstart', (e) => {
+                const item = e.target.closest('.list-item');
+                if (!item) return;
+                startX = e.touches[0].clientX;
+                swiping = true;
+                targetItem = item;
+            });
+
+            container.addEventListener('touchmove', (e) => {
+                if (!swiping || !targetItem) return;
+                const currentX = e.touches[0].clientX;
+                const deltaX = currentX - startX;
+                if (deltaX < -20) {
+                    targetItem.classList.add('swiping');
+                }
+            });
+
+            container.addEventListener('touchend', (e) => {
+                if (!swiping || !targetItem) return;
+                const endX = e.changedTouches[0].clientX;
+                const deltaX = endX - startX;
+                if (deltaX < -60) {
+                    const id = parseInt(targetItem.dataset.guestId, 10);
+                    quickCheckIn(id);
+                }
+                targetItem.classList.remove('swiping');
+                swiping = false;
+                targetItem = null;
+            });
+        }
+
+        // Navigation
+        function navigateTo(screen) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.drawer-item').forEach(d => d.classList.remove('active'));
+
+            document.getElementById(screen).classList.add('active');
+            document.querySelector(`.tab-item[data-screen="${screen}"]`)?.classList.add('active');
+            document.querySelector(`.drawer-item[data-screen="${screen}"]`)?.classList.add('active');
+
+            state.currentScreen = screen;
+            saveState();
+        }
+
+        // Drawer
+        function toggleDrawer() {
+            document.getElementById('drawerOverlay').classList.toggle('active');
+        }
+
+        function closeDrawer() {
+            document.getElementById('drawerOverlay').classList.remove('active');
+        }
+
+        // Date Navigation
+        function initDateNav() {
+            const nav = document.getElementById('dateNav');
+            const dates = [];
+            for (let i = -3; i <= 5; i++) {
+                const d = new Date(state.currentDate);
+                d.setDate(d.getDate() + i);
+                dates.push(d);
+            }
+
+            nav.innerHTML = dates.map((d, idx) => {
+                const isSelected = d.toDateString() === state.selectedDate.toDateString();
+                const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+                const dateNum = d.getDate();
+                const month = d.toLocaleDateString('en-US', { month: 'short' });
+                return `
+                    <div class="date-chip ${isSelected ? 'active' : ''}" onclick="selectDate(${idx})">
+                        <div class="day-name">${dayName}</div>
+                        <div class="date-num">${dateNum}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectDate(idx) {
+            const d = new Date(state.currentDate);
+            d.setDate(d.getDate() + (idx - 3));
+            state.selectedDate = d;
+            updateHeaderDate();
+            initDateNav();
+            updateDaySheet();
+            saveState();
+        }
+
+        function updateHeaderDate() {
+            document.getElementById('headerDate').textContent = state.selectedDate.toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        function updateDaySheet() {
+            const show = demoData.shows.find(s => s.date === state.selectedDate.toISOString().split('T')[0]);
+            const container = document.getElementById('currentShow');
+            
+            if (show && show.type === 'show') {
+                container.innerHTML = `
+                    <div class="show-city">${show.city}</div>
+                    <div class="show-venue">${show.venue}</div>
+                    <div class="show-times">
+                        <div class="time-item">
+                            <div class="time-label">Load In</div>
+                            <div class="time-value">${show.loadIn}</div>
+                        </div>
+                        <div class="time-item">
+                            <div class="time-label">Doors</div>
+                            <div class="time-value">${show.doors}</div>
+                        </div>
+                        <div class="time-item">
+                            <div class="time-label">Show</div>
+                            <div class="time-value">${show.showTime}</div>
+                        </div>
+                    </div>
+                `;
+            } else if (show && show.type === 'travel') {
+                container.innerHTML = `
+                    <div class="show-city">${show.city}</div>
+                    <div class="show-venue">${show.venue}</div>
+                    <div style="display: flex; align-items: center; gap: 12px; margin-top: 16px;">
+                        <span class="status-badge status-travel">Travel Day</span>
+                        <span style="font-size: 14px; color: var(--text-secondary);">Relax and rest</span>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="show-city">Day Off</div>
+                    <div class="show-venue">No activities scheduled</div>
+                    <div style="display: flex; align-items: center; gap: 12px; margin-top: 16px;">
+                        <span class="status-badge status-hold">Rest Day</span>
+                        <span style="font-size: 14px; color: var(--text-secondary);">Enjoy your day off</span>
+                    </div>
+                `;
+            }
+        }
+
+        // Calendar
+        let currentCalendarMonth = new Date('2026-02-01');
+
+        function renderCalendar() {
+            const month = currentCalendarMonth.getMonth();
+            const year = currentCalendarMonth.getFullYear();
+
+            document.getElementById('calendarMonth').textContent = 
+                currentCalendarMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date('2026-02-17');
+
+            let html = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+                .map(d => `<div class="calendar-day-header">${d}</div>`).join('');
+
+            for (let i = 0; i < firstDay; i++) {
+                html += '<div class="calendar-day" style="visibility: hidden;"></div>';
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const date = new Date(year, month, d);
+                const dateStr = date.toISOString().split('T')[0];
+                const hasShow = demoData.shows.some(s => s.date === dateStr);
+                const isToday = date.toDateString() === today.toDateString();
+                const isSelected = date.toDateString() === state.selectedDate.toDateString();
+
+                let classes = 'calendar-day';
+                if (isToday) classes += ' today';
+                if (hasShow) classes += ' has-show';
+                if (isSelected) classes += ' selected';
+
+                html += `<div class="${classes}" onclick="selectCalendarDate('${dateStr}')">${d}</div>`;
+            }
+
+            document.getElementById('calendarGrid').innerHTML = html;
+        }
+
+        function changeMonth(delta) {
+            currentCalendarMonth.setMonth(currentCalendarMonth.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function selectCalendarDate(dateStr) {
+            state.selectedDate = new Date(dateStr);
+            updateHeaderDate();
+            initDateNav();
+            updateDaySheet();
+            renderCalendar();
+            saveState();
+        }
+
+        function filterCalendar(filter) {
+            state.calendarFilter = filter;
+            document.querySelectorAll('#calendar .filter-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            renderUpcomingShows();
+        }
+
+        function renderUpcomingShows() {
+            let shows = [...demoData.shows].filter(s => new Date(s.date) >= new Date('2026-02-17'));
+            
+            if (state.calendarFilter !== 'all') {
+                shows = shows.filter(s => s.status === state.calendarFilter);
+            }
+
+            shows.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            if (!shows.length) {
+                document.getElementById('upcomingShows').innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        <h3>No upcoming shows</h3>
+                        <p>You're all caught up for now.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById('upcomingShows').innerHTML = shows.map(show => `
+                <div class="list-item" onclick="selectCalendarDate('${show.date}')">
+                    <div class="list-avatar" style="background: ${show.type === 'travel' ? 'var(--travel)' : 'var(--accent-gradient)'};">
+                        ${show.type === 'travel' ? 
+                            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 20px; height: 20px;"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>' : 
+                            show.date.split('-')[2]
+                        }
+                    </div>
+                    <div class="list-content">
+                        <div class="list-title">${show.city}</div>
+                        <div class="list-subtitle">${show.venue} • ${show.status}</div>
+                    </div>
+                    <span class="status-badge status-${show.status}">${show.status}</span>
+                </div>
+            `).join('');
+        }
+
+        // Guest List
+        function renderGuestList() {
+            const checked = state.guests.filter(g => g.status === 'checked').length;
+            document.getElementById('guestTotal').textContent = state.guests.length;
+            document.getElementById('guestChecked').textContent = checked;
+            document.getElementById('guestRemaining').textContent = state.guests.length - checked;
+
+            renderSkeleton('guestListContainer', 5);
+            setTimeout(() => renderGuestItems(state.guests), 200);
+        }
+
+        function renderGuestItems(guests) {
+            if (!guests.length) {
+                document.getElementById('guestListContainer').innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                        </svg>
+                        <h3>No guests yet</h3>
+                        <p>Tap + or import a list to get started.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById('guestListContainer').innerHTML = guests.map(guest => `
+                <div class="list-item swipe-ready" data-guest-id="${guest.id}" onclick="toggleGuestCheckIn(${guest.id})">
+                    <div class="swipe-action">Check In</div>
+                    <div class="list-avatar" style="background: ${guest.status === 'checked' ? 'var(--success)' : 'var(--bg-elevated)'};">
+                        ${guest.name.split(' ').map(n => n[0]).join('')}
+                    </div>
+                    <div class="list-content">
+                        <div class="list-title">${guest.name}</div>
+                        <div class="list-subtitle">${guest.confirmation} • ${guest.plusOne > 0 ? `+${guest.plusOne} guest${guest.plusOne > 1 ? 's' : ''}` : 'No +1'}</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        ${guest.status === 'checked' ? 
+                            '<span style="color: var(--success); font-size: 12px;">✓ Checked In</span>' :
+                            '<button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); quickCheckIn(' + guest.id + ')">Check In</button>'
+                        }
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterGuests() {
+            const query = document.getElementById('guestSearch').value.toLowerCase();
+            const filtered = state.guests.filter(g => 
+                g.name.toLowerCase().includes(query) || 
+                g.confirmation.toLowerCase().includes(query)
+            );
+            renderGuestItems(filtered);
+        }
+
+        function toggleGuestCheckIn(id) {
+            const guest = state.guests.find(g => g.id === id);
+            if (guest) {
+                guest.status = guest.status === 'checked' ? 'pending' : 'checked';
+                saveState();
+                renderGuestList();
+            }
+        }
+
+        function quickCheckIn(id) {
+            const guest = state.guests.find(g => g.id === id);
+            if (guest) {
+                guest.status = 'checked';
+                saveState();
+                renderGuestList();
+                toast(`${guest.name} checked in!`, 'success');
+            }
+        }
+
+        function manualCheckIn() {
+            const code = document.getElementById('manualCode').value.toUpperCase();
+            const guest = state.guests.find(g => g.confirmation === code);
+            if (guest) {
+                guest.status = 'checked';
+                saveState();
+                renderGuestList();
+                closeModal('qrScanner');
+                document.getElementById('manualCode').value = '';
+                toast(`${guest.name} checked in!`, 'success');
+            } else {
+                toast('Confirmation code not found', 'error');
+            }
+        }
+
+        // Expenses
+        function renderExpenses() {
+            const total = state.expenses.reduce((sum, e) => sum + e.amount, 0);
+            const budget = demoData.tour.budget;
+            const percentage = Math.round((total / budget) * 100);
+
+            const expensesScreen = document.getElementById('expenses');
+            expensesScreen.querySelector('.budget-amount').textContent = `$${total.toLocaleString()}`;
+            expensesScreen.querySelector('.budget-spent').textContent = `of $${budget.toLocaleString()} budget`;
+            expensesScreen.querySelector('.stat-value').textContent = `${percentage}%`;
+            expensesScreen.querySelector('.progress-fill').style.width = `${percentage}%`;
+
+            renderSkeleton('expensesContainer', 4);
+            setTimeout(() => renderExpenseItems(state.expenses), 200);
+        }
+
+        function renderExpenseItems(expenses) {
+            const categoryIcons = {
+                food: '🍔',
+                transport: '🚌',
+                equipment: '🎸',
+                hotel: '🏨',
+                other: '📦'
+            };
+
+            if (!expenses.length) {
+                document.getElementById('expensesContainer').innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23"></line>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                        </svg>
+                        <h3>No expenses yet</h3>
+                        <p>Tap + to add your first expense.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById('expensesContainer').innerHTML = expenses.map(expense => `
+                <div class="expense-item">
+                    <div class="expense-icon" style="background: ${expense.category === 'food' ? 'rgba(245, 158, 11, 0.2)' : 'var(--bg-elevated)'};">
+                        <span style="font-size: 20px;">${categoryIcons[expense.category] || '📦'}</span>
+                    </div>
+                    <div class="expense-content">
+                        <div class="expense-title">${expense.description}</div>
+                        <div class="expense-category">${expense.category} • ${expense.date}</div>
+                    </div>
+                    <div class="expense-amount">-$${expense.amount.toLocaleString()}</div>
+                </div>
+            `).join('');
+        }
+
+        function filterExpenses(filter) {
+            state.expenseFilter = filter;
+            document.querySelectorAll('#expenses .filter-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const filtered = filter === 'all' ? 
+                state.expenses : 
+                state.expenses.filter(e => e.category === filter);
+            renderExpenseItems(filtered);
+        }
+
+        function addExpense() {
+            const category = document.getElementById('expenseCategory').value;
+            const desc = document.getElementById('expenseDesc').value;
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+
+            if (!desc || !amount) {
+                toast('Please fill in all fields', 'error');
+                return;
+            }
+
+            showLoading();
+            setTimeout(() => {
+                const newExpense = {
+                    id: Date.now(),
+                    category,
+                    description: desc,
+                    amount,
+                    date: state.selectedDate.toISOString().split('T')[0]
+                };
+
+                state.expenses.unshift(newExpense);
+                saveState();
+                renderExpenses();
+                closeModal('addExpense');
+
+                document.getElementById('expenseCategory').value = 'food';
+                document.getElementById('expenseDesc').value = '';
+                document.getElementById('expenseAmount').value = '';
+
+                hideLoading();
+                toast('Expense added!', 'success');
+            }, 500);
+        }
+
+        function simulateOCR() {
+            showLoading();
+            toast('Scanning receipt...', 'info');
+            setTimeout(() => {
+                document.getElementById('expenseDesc').value = 'Starbucks - Crew Coffee';
+                document.getElementById('expenseAmount').value = '47.50';
+                hideLoading();
+                toast('Receipt scanned! Details auto-filled.', 'success');
+            }, 1200);
+        }
+
+        // Advance Email + Export
+        function emailAdvance() {
+            showLoading();
+            setTimeout(() => {
+                const recipientInput = document.getElementById('emailRecipient');
+                const subjectInput = document.getElementById('emailSubject');
+                const bodyInput = document.getElementById('emailBody');
+
+                const recipient = recipientInput ? recipientInput.value : document.querySelector('.email-to')?.textContent.replace('To:', '').trim();
+                const subject = subjectInput ? subjectInput.value : document.querySelector('.email-subject')?.textContent.trim();
+                const body = bodyInput ? bodyInput.value : document.querySelector('.email-body')?.innerText.trim();
+
+                const mailto = `mailto:${encodeURIComponent(recipient || '')}?subject=${encodeURIComponent(subject || '')}&body=${encodeURIComponent(body || '')}`;
+                window.location.href = mailto;
+                hideLoading();
+                toast('Email draft opened!', 'success');
+            }, 500);
+        }
+
+        function exportDaySheetPDF() {
+            const previousScreen = state.currentScreen;
+            navigateTo('daySheet');
+            setTimeout(() => {
+                window.print();
+                if (previousScreen && previousScreen !== 'daySheet') {
+                    navigateTo(previousScreen);
+                }
+            }, 300);
+        }
+
+        function saveEmailEdit() {
+            const recipient = document.getElementById('emailRecipient').value;
+            const subject = document.getElementById('emailSubject').value;
+            const body = document.getElementById('emailBody').value;
+
+            document.querySelector('.email-to').textContent = `To: ${recipient}`;
+            document.querySelector('.email-subject').textContent = subject;
+            document.querySelector('.email-body').innerHTML = body.split('\n').map(p => `<p>${p}</p>`).join('');
+
+            closeModal('editEmail');
+            toast('Email updated!', 'success');
+        }
+
+        // Route
+        function renderRouteStops() {
+            document.getElementById('routeStops').innerHTML = demoData.longHaulStops.slice(0, 3).map((stop, idx) => `
+                <div class="route-stop">
+                    <div class="route-dot"></div>
+                    <div class="route-stop-content">
+                        <h4>${stop.city}</h4>
+                        <p>${stop.hotel} • ${stop.reason}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderLongHaulStops() {
+            document.getElementById('longHaulStops').innerHTML = demoData.longHaulStops.map((stop, idx) => `
+                <div class="route-stop">
+                    <div class="route-dot" style="background: ${idx === 1 ? 'var(--accent-primary)' : 'var(--bg-elevated)'}"></div>
+                    <div class="route-stop-content">
+                        <h4>${stop.day} - ${stop.city}</h4>
+                        <p>Arrival: ${stop.time} • ${stop.hotel}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectHotelTier(element, tier) {
+            document.querySelectorAll('.hotel-tier').forEach(t => t.classList.remove('selected'));
+            element.classList.add('selected');
+            toast(`Hotel tier set to ${tier}`, 'info');
+        }
+
+        // Import
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('importPreview').style.display = 'block';
+                document.getElementById('importZone').style.display = 'none';
+                toast('File loaded! Preview ready.', 'success');
+            }
+        }
+
+        function confirmImport() {
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                toast('Tour data imported successfully!', 'success');
+                document.getElementById('importPreview').style.display = 'none';
+                document.getElementById('importZone').style.display = 'block';
+            }, 600);
+        }
+
+        // Team
+        function renderTeam() {
+            document.getElementById('teamList').innerHTML = demoData.team.map(member => `
+                <div class="team-member">
+                    <div class="team-avatar">${member.initials}</div>
+                    <div class="list-content">
+                        <div class="list-title">${member.name}</div>
+                        <div class="team-role">${member.role}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Clear Data
+        function clearData() {
+            if (confirm('Are you sure you want to clear all data? This cannot be undone.')) {
+                localStorage.removeItem('tourflow_state');
+                state.guests = [...demoData.guests];
+                state.expenses = [...demoData.expenses];
+                renderGuestList();
+                renderExpenses();
+                toast('Data cleared!', 'success');
+            }
+        }
+
+        // Modals
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // Toast
+        function toast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const icon = toast.querySelector('svg');
+            
+            document.getElementById('toastMessage').textContent = message;
+            
+            icon.innerHTML = type === 'success' ? 
+                '<polyline points="20 6 9 17 4 12"></polyline>' :
+                type === 'error' ?
+                '<circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line>' :
+                '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>';
+
+            toast.className = `toast ${type}`;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Drag and Drop for Import
+        const importZone = document.getElementById('importZone');
+        
+        importZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            importZone.classList.add('dragover');
+        });
+
+        importZone.addEventListener('dragleave', () => {
+            importZone.classList.remove('dragover');
+        });
+
+        importZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            importZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                document.getElementById('importPreview').style.display = 'block';
+                document.getElementById('importZone').style.display = 'none';
+                toast('File loaded! Preview ready.', 'success');
+            }
+        });
+
+        // Touch-friendly drawer close
+        document.getElementById('drawerOverlay').addEventListener('touchstart', (e) => {
+            if (e.target === e.currentTarget) {
+                closeDrawer();
+            }
+        });
+    </script>
+</body>
+</html>
