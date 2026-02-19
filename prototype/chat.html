@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TourFlow — Team Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a25;
+            --bg-card: #1e1e2d;
+            --accent-purple: #8b5cf6;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #22c55e;
+            --accent-orange: #f97316;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --text-tertiary: #71717a;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .app-header {
+            padding: 0.5rem 1.25rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .chat-details {
+            flex: 1;
+        }
+
+        .chat-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .chat-status {
+            font-size: 0.8rem;
+            color: var(--accent-green);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+        }
+
+        .pinned-message {
+            background: var(--bg-tertiary);
+            padding: 0.75rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .pin-icon {
+            font-size: 1rem;
+        }
+
+        .pin-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            flex: 1;
+        }
+
+        .pin-close {
+            font-size: 1rem;
+            color: var(--text-tertiary);
+            cursor: pointer;
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 1.25rem;
+            scrollbar-width: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .main-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .date-divider {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            margin: 0.5rem 0;
+        }
+
+        .message {
+            display: flex;
+            gap: 0.75rem;
+            max-width: 80%;
+        }
+
+        .message.sent {
+            margin-left: auto;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .message.sent .message-avatar {
+            background: var(--accent-green);
+        }
+
+        .message-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 0.75rem 1rem;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.sent .message-content {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(59, 130, 246, 0.2));
+            border-color: rgba(139, 92, 246, 0.3);
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-sender {
+            font-size: 0.75rem;
+            color: var(--accent-purple);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .message.sent .message-sender {
+            display: none;
+        }
+
+        .message-text {
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: var(--text-tertiary);
+            margin-top: 0.35rem;
+            text-align: right;
+        }
+
+        .message-attachment {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.6rem 0.75rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .attachment-icon {
+            font-size: 1.2rem;
+        }
+
+        .input-area {
+            padding: 0.75rem 1.25rem;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+        }
+
+        .input-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 0.5rem 0.5rem 0.5rem 1rem;
+        }
+
+        .input-attach {
+            font-size: 1.3rem;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .input-field {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            outline: none;
+            padding: 0.5rem 0;
+        }
+
+        .input-field::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .input-send {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .quick-reactions {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .quick-reactions::-webkit-scrollbar {
+            display: none;
+        }
+
+        .quick-emoji {
+            font-size: 1.3rem;
+            padding: 0.25rem 0.5rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+
+        .quick-emoji:hover {
+            opacity: 1;
+        }
+
+        .tab-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 0.75rem 0;
+            background: rgba(18, 18, 26, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+        }
+
+        .tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            cursor: pointer;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            color: var(--text-tertiary);
+            text-decoration: none;
+        }
+
+        .tab:hover {
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .tab.active {
+            color: var(--accent-purple);
+        }
+
+        .tab-icon {
+            font-size: 1.4rem;
+        }
+
+        .tab-label {
+            font-size: 0.65rem;
+            font-weight: 500;
+        }
+
+        .tab.active .tab-label {
+            color: var(--accent-purple);
+            font-weight: 600;
+        }
+
+        /* Drawer */
+        .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 999; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .drawer-overlay.active { opacity: 1; visibility: visible; }
+        .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 280px; background: var(--bg-secondary); border-right: 1px solid var(--border); z-index: 1000; transform: translateX(-100%); transition: transform 0.3s ease; }
+        .drawer.active { transform: translateX(0); }
+        .drawer-header { padding: 1.5rem; border-bottom: 1px solid var(--border); }
+        .drawer-title { font-size: 1.25rem; font-weight: 800; }
+        .drawer-subtitle { font-size: 0.85rem; color: var(--text-secondary); }
+        .drawer-section { font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.1em; padding: 1.5rem 1.5rem 0.5rem; }
+        .drawer-item { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; text-decoration: none; color: inherit; transition: all 0.2s ease; }
+        .drawer-item:hover { background: var(--bg-tertiary); }
+        .drawer-item.active { background: linear-gradient(90deg, rgba(139,92,246,0.2), transparent); border-left: 3px solid var(--accent-purple); }
+        .drawer-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+        .drawer-item.active .drawer-icon { background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); }
+        .drawer-text { font-size: 0.95rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="status-bar">
+        <span>9:41</span>
+        <div>
+            <span>📶</span>
+            <span>📡</span>
+            <span>🔋</span>
+        </div>
+    </div>
+
+    <header class="app-header">
+        <div class="header-top">
+            <div class="chat-info">
+                <div class="chat-avatar">💬</div>
+                <div class="chat-details">
+                    <div class="chat-name">TLC Tour Team</div>
+                    <div class="chat-status">● 8 members online</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="showToast('Call')">📞</button>
+                <button class="icon-btn" onclick="openDrawer()">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="pinned-message">
+        <span class="pin-icon">📌</span>
+        <span class="pin-text">Bus call 8AM! Don't be late.</span>
+        <span class="pin-close">✕</span>
+    </div>
+
+    <main class="main-content" id="chatContainer">
+        <div class="date-divider">Today</div>
+
+        <div class="message">
+            <div class="message-avatar">SP</div>
+            <div class="message-content">
+                <div class="message-sender">Sarah (PM)</div>
+                <div class="message-text">MSG sound check moved to 3PM. Updating now.</div>
+                <div class="message-time">10:30 AM</div>
+            </div>
+        </div>
+
+        <div class="message sent">
+            <div class="message-avatar">PV</div>
+            <div class="message-content">
+                <div class="message-text">Got it, thanks! I'll send an update to the crew.</div>
+                <div class="message-time">10:32 AM ✓</div>
+            </div>
+        </div>
+
+        <div class="message">
+            <div class="message-avatar">MD</div>
+            <div class="message-content">
+                <div class="message-sender">Mike (FOH)</div>
+                <div class="message-text">New console patch in docs.</div>
+                <div class="message-attachment">
+                    <span class="attachment-icon">📄</span>
+                    <span>patch_list_v2.pdf</span>
+                </div>
+                <div class="message-time">10:45 AM</div>
+            </div>
+        </div>
+
+        <div class="message">
+            <div class="message-avatar">LK</div>
+            <div class="message-content">
+                <div class="message-sender">Lisa (LD)</div>
+                <div class="message-text">Video wall spec changed — now 32ft wide</div>
+                <div class="message-time">11:00 AM</div>
+            </div>
+        </div>
+
+        <div class="message sent">
+            <div class="message-avatar">PV</div>
+            <div class="message-content">
+                <div class="message-text">Thanks Lisa. Sarah, can you confirm the venue knows?</div>
+                <div class="message-time">11:02 AM ✓</div>
+            </div>
+        </div>
+
+        <div class="message">
+            <div class="message-avatar">SP</div>
+            <div class="message-content">
+                <div class="message-sender">Sarah (PM)</div>
+                <div class="message-text">On it 👍</div>
+                <div class="message-time">11:05 AM</div>
+            </div>
+        </div>
+
+        <div class="message">
+            <div class="message-avatar">JD</div>
+            <div class="message-content">
+                <div class="message-sender">James (TM)</div>
+                <div class="message-text">Anyone seen the venue contact sheet? Can't find it in my email.</div>
+                <div class="message-time">11:30 AM</div>
+            </div>
+        </div>
+
+        <div class="message sent">
+            <div class="message-avatar">PV</div>
+            <div class="message-content">
+                <div class="message-text">Check the Day Sheet tab → MSG. All contacts are there!</div>
+                <div class="message-time">11:31 AM ✓</div>
+            </div>
+        </div>
+    </main>
+
+    <div class="input-area">
+        <div class="quick-reactions">
+            <span class="quick-emoji" onclick="sendQuick('👍')">👍</span>
+            <span class="quick-emoji" onclick="sendQuick('✅')">✅</span>
+            <span class="quick-emoji" onclick="sendQuick('🙏')">🙏</span>
+            <span class="quick-emoji" onclick="sendQuick('🔥')">🔥</span>
+            <span class="quick-emoji" onclick="sendQuick('😂')">😂</span>
+            <span class="quick-emoji" onclick="sendQuick('👀')">👀</span>
+        </div>
+        <div class="input-container">
+            <span class="input-attach" onclick="showToast('Attach file')">+</span>
+            <input type="text" class="input-field" placeholder="Type a message..." id="messageInput">
+            <button class="input-send" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+    <nav class="tab-bar">
+        <a href="day-sheet.html" class="tab">
+            <div class="tab-icon">📅</div>
+            <div class="tab-label">Day Sheet</div>
+        </a>
+        <a href="calendar.html" class="tab">
+            <div class="tab-icon">🗓️</div>
+            <div class="tab-label">Calendar</div>
+        </a>
+        <a href="expenses.html" class="tab">
+            <div class="tab-icon">💰</div>
+            <div class="tab-label">Expenses</div>
+        </a>
+        <a href="chat.html" class="tab active">
+            <div class="tab-icon">💬</div>
+            <div class="tab-label">Chat</div>
+        </a>
+        <a href="profile.html" class="tab">
+            <div class="tab-icon">👤</div>
+            <div class="tab-label">Profile</div>
+        </a>
+    </nav>
+
+    <script>
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0, 0, 0, 0.9);
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 12px;
+                font-size: 0.9rem;
+                z-index: 10000;
+                animation: fadeIn 0.2s ease;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 1500);
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const container = document.getElementById('chatContainer');
+            const time = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+
+            const messageHTML = `
+                <div class="message sent">
+                    <div class="message-avatar">PV</div>
+                    <div class="message-content">
+                        <div class="message-text">${text}</div>
+                        <div class="message-time">${time} ✓</div>
+                    </div>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', messageHTML);
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendQuick(emoji) {
+            document.getElementById('messageInput').value = emoji;
+            sendMessage();
+        }
+
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // Scroll to bottom on load
+        document.getElementById('chatContainer').scrollTop = document.getElementById('chatContainer').scrollHeight;
+
+        function openDrawer() { document.getElementById('drawer').classList.add('active'); document.getElementById('drawerOverlay').classList.add('active'); }
+        function closeDrawer() { document.getElementById('drawer').classList.remove('active'); document.getElementById('drawerOverlay').classList.remove('active'); }
+    </script>
+
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <nav class="drawer" id="drawer">
+        <div class="drawer-header"><div class="drawer-title">TourFlow</div><div class="drawer-subtitle">TLC World Tour 2026</div></div>
+        <div class="drawer-section">Main</div>
+        <div class="drawer-nav">
+            <a href="day-sheet.html" class="drawer-item"><div class="drawer-icon">📅</div><div class="drawer-text">Day Sheet</div></a>
+            <a href="calendar.html" class="drawer-item"><div class="drawer-icon">🗓️</div><div class="drawer-text">Calendar</div></a>
+            <a href="guest-list.html" class="drawer-item"><div class="drawer-icon">👥</div><div class="drawer-text">Guest List</div></a>
+        </div>
+        <div class="drawer-section">Tools</div>
+        <div class="drawer-nav">
+            <a href="smart-advance.html" class="drawer-item"><div class="drawer-icon">✉️</div><div class="drawer-text">Smart Advance</div></a>
+            <a href="route-optimizer.html" class="drawer-item"><div class="drawer-icon">🗺️</div><div class="drawer-text">Route Optimizer</div></a>
+            <a href="expenses.html" class="drawer-item"><div class="drawer-icon">💰</div><div class="drawer-text">Expenses</div></a>
+            <a href="chat.html" class="drawer-item active"><div class="drawer-icon">💬</div><div class="drawer-text">Team Chat</div></a>
+        </div>
+        <div class="drawer-section">Account</div>
+        <div class="drawer-nav">
+            <a href="profile.html" class="drawer-item"><div class="drawer-icon">👤</div><div class="drawer-text">Profile</div></a>
+            <a href="import-tour.html" class="drawer-item"><div class="drawer-icon">📥</div><div class="drawer-text">Import Tour</div></a>
+        </div>
+    </nav>
+</body>
+</html>

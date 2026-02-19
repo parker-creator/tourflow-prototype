@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TourFlow — Import Tour</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root { --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-tertiary: #1a1a25; --bg-card: #1e1e2d; --accent-purple: #8b5cf6; --accent-blue: #3b82f6; --accent-cyan: #06b6d4; --accent-green: #22c55e; --accent-orange: #f97316; --text-primary: #ffffff; --text-secondary: #a1a1aa; --text-tertiary: #71717a; --border: rgba(255,255,255,0.08); }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: var(--bg-primary); color: var(--text-primary); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+        .status-bar { display: flex; justify-content: space-between; padding: 0.75rem 1.5rem; font-size: 0.85rem; font-weight: 600; }
+        .app-header { padding: 0.5rem 1.25rem 1rem; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .page-title { font-size: 1.4rem; font-weight: 700; }
+        .back-btn { width: 40px; height: 40px; border-radius: 10px; background: var(--bg-tertiary); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-primary); font-size: 1.3rem; text-decoration: none; }
+        
+        /* Drawer */
+        .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 999; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .drawer-overlay.active { opacity: 1; visibility: visible; }
+        .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 280px; background: var(--bg-secondary); border-right: 1px solid var(--border); z-index: 1000; transform: translateX(-100%); transition: transform 0.3s ease; }
+        .drawer.active { transform: translateX(0); }
+        .drawer-header { padding: 1.5rem; border-bottom: 1px solid var(--border); }
+        .drawer-title { font-size: 1.25rem; font-weight: 800; }
+        .drawer-subtitle { font-size: 0.85rem; color: var(--text-secondary); }
+        .drawer-section { font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.1em; padding: 1.5rem 1.5rem 0.5rem; }
+        .drawer-item { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; text-decoration: none; color: inherit; }
+        .drawer-item:hover { background: var(--bg-tertiary); }
+        .drawer-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+        
+        .main-content { flex: 1; overflow-y: auto; padding: 0 1.25rem 2rem; scrollbar-width: none; }
+        .main-content::-webkit-scrollbar { display: none; }
+        
+        /* Upload Zone */
+        .upload-zone { border: 2px dashed var(--border); border-radius: 20px; padding: 2.5rem 1.5rem; text-align: center; margin-bottom: 1.5rem; cursor: pointer; transition: all 0.2s ease; background: var(--bg-card); }
+        .upload-zone:hover { border-color: var(--accent-purple); background: rgba(139,92,246,0.05); }
+        .upload-icon { font-size: 3rem; margin-bottom: 1rem; }
+        .upload-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .upload-subtitle { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem; }
+        .file-types { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+        .file-type { padding: 0.35rem 0.75rem; background: var(--bg-tertiary); border-radius: 6px; font-size: 0.75rem; color: var(--text-secondary); }
+        
+        /* Import Options */
+        .section-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); margin-bottom: 1rem; }
+        .import-option { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; margin-bottom: 0.75rem; cursor: pointer; transition: all 0.2s ease; }
+        .import-option:hover { border-color: var(--accent-purple); }
+        .import-option.selected { border-color: var(--accent-purple); background: rgba(139,92,246,0.1); }
+        .option-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+        .option-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+        .option-title { font-size: 1rem; font-weight: 600; }
+        .option-desc { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+        
+        /* Sample Data Preview */
+        .preview-section { display: none; }
+        .preview-section.active { display: block; }
+        .preview-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .preview-count { font-size: 0.9rem; color: var(--text-secondary); }
+        .preview-badge { padding: 0.4rem 0.75rem; background: rgba(34,197,94,0.15); color: var(--accent-green); border-radius: 6px; font-size: 0.75rem; font-weight: 600; }
+        
+        .preview-row { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 1rem; }
+        .preview-date { width: 50px; text-align: center; flex-shrink: 0; }
+        .preview-day { font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; }
+        .preview-date-num { font-size: 1.1rem; font-weight: 700; }
+        .preview-info { flex: 1; }
+        .preview-venue { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.15rem; }
+        .preview-city { font-size: 0.8rem; color: var(--text-secondary); }
+        .preview-status { padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
+        .preview-status.matched { background: rgba(34,197,94,0.15); color: var(--accent-green); }
+        .preview-status.new { background: rgba(139,92,246,0.15); color: var(--accent-purple); }
+        
+        .action-buttons { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+        .btn { flex: 1; padding: 1rem; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; border: none; text-align: center; text-decoration: none; }
+        .btn-secondary { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border); }
+        .btn-primary { background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); color: white; }
+        
+        .tab-bar { display: flex; justify-content: space-around; padding: 0.75rem 0; background: rgba(18,18,26,0.95); backdrop-filter: blur(20px); border-top: 1px solid var(--border); }
+        .tab { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.25rem 0.75rem; border-radius: 12px; transition: all 0.2s ease; color: var(--text-tertiary); text-decoration: none; }
+        .tab.active { color: var(--accent-purple); }
+        .tab-icon { font-size: 1.4rem; }
+        .tab-label { font-size: 0.65rem; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <nav class="drawer" id="drawer">
+        <div class="drawer-header"><div class="drawer-title">TourFlow</div><div class="drawer-subtitle">Import Tour Data</div></div>
+        <div class="drawer-section">Main</div>
+        <div class="drawer-nav">
+            <a href="day-sheet.html" class="drawer-item"><div class="drawer-icon">📅</div><div>Day Sheet</div></a>
+            <a href="calendar.html" class="drawer-item"><div class="drawer-icon">🗓️</div><div>Calendar</div></a>
+            <a href="guest-list.html" class="drawer-item"><div class="drawer-icon">👥</div><div>Guest List</div></a>
+        </div>
+        <div class="drawer-section">Tools</div>
+        <div class="drawer-nav">
+            <a href="smart-advance.html" class="drawer-item"><div class="drawer-icon">✉️</div><div>Smart Advance</div></a>
+            <a href="route-optimizer.html" class="drawer-item"><div class="drawer-icon">🗺️</div><div>Route Optimizer</div></a>
+            <a href="expenses.html" class="drawer-item"><div class="drawer-icon">💰</div><div>Expenses</div></a>
+            <a href="chat.html" class="drawer-item"><div class="drawer-icon">💬</div><div>Team Chat</div></a>
+        </div>
+        <div class="drawer-section">Account</div>
+        <div class="drawer-nav">
+            <a href="profile.html" class="drawer-item"><div class="drawer-icon">👤</div><div>Profile</div></a>
+            <a href="import-tour.html" class="drawer-item active"><div class="drawer-icon">📥</div><div>Import Tour</div></a>
+        </div>
+    </nav>
+
+    <div class="status-bar"><span>9:41</span><div><span>📶</span><span>📡</span><span>🔋</span></div></div>
+
+    <header class="app-header">
+        <div class="header-top">
+            <a href="profile.html" class="back-btn">‹</a>
+            <div class="page-title">Import Tour</div>
+            <button class="back-btn" style="margin-left:auto;" onclick="openDrawer()">☰</button>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Upload Zone -->
+        <div class="upload-zone" id="uploadZone" onclick="triggerUpload()">
+            <div class="upload-icon">📁</div>
+            <div class="upload-title">Drop your routing file</div>
+            <div class="upload-subtitle">Or tap to browse files</div>
+            <div class="file-types">
+                <span class="file-type">📊 Excel (.xlsx)</span>
+                <span class="file-type">📄 PDF</span>
+                <span class="file-type">📋 CSV</span>
+                <span class="file-type">🗂️ Master Tour Export</span>
+            </div>
+            <input type="file" id="fileInput" style="display:none;" accept=".xlsx,.pdf,.csv,.json" onchange="handleFile(this)">
+        </div>
+
+        <!-- Import Options -->
+        <div class="section-title">What to Import</div>
+        
+        <div class="import-option selected" onclick="selectOption(this)">
+            <div class="option-header">
+                <div class="option-icon">🎵</div>
+                <div class="option-title">Shows & Venues</div>
+            </div>
+            <div class="option-desc">Dates, cities, venues, show times, load-in, sound check</div>
+        </div>
+
+        <div class="import-option" onclick="selectOption(this)">
+            <div class="option-header">
+                <div class="option-icon">👤</div>
+                <div class="option-title">Crew & Contacts</div>
+            </div>
+            <div class="option-desc">Production contacts, venue info, hotel preferences</div>
+        </div>
+
+        <div class="import-option" onclick="selectOption(this)">
+            <div class="option-header">
+                <div class="option-icon">💰</div>
+                <div class="option-title">Budget Data</div>
+            </div>
+            <div class="option-desc">Guarantees, expenses, per diems, settlement info</div>
+        </div>
+
+        <!-- Preview Section (hidden until file uploaded) -->
+        <div class="preview-section" id="previewSection">
+            <div class="preview-header">
+                <div class="section-title" style="margin:0;">AI Parsed Preview</div>
+                <div style="display:flex;gap:0.5rem;">
+                    <span class="preview-count">6 shows found</span>
+                    <span class="preview-badge">✨ AI Matched</span>
+                </div>
+            </div>
+
+            <div class="preview-row">
+                <div class="preview-date"><div class="preview-day">Mon</div><div class="preview-date-num">17</div></div>
+                <div class="preview-info">
+                    <div class="preview-venue">Madison Square Garden</div>
+                    <div class="preview-city">New York, NY</div>
+                </div>
+                <span class="preview-status matched">✓ Venue Match</span>
+            </div>
+
+            <div class="preview-row">
+                <div class="preview-date"><div class="preview-day">Tue</div><div class="preview-date-num">18</div></div>
+                <div class="preview-info">
+                    <div class="preview-venue">Travel Day</div>
+                    <div class="preview-city">NYC → Boston (215 mi)</div>
+                </div>
+                <span class="preview-status new">New</span>
+            </div>
+
+            <div class="preview-row">
+                <div class="preview-date"><div class="preview-day">Wed</div><div class="preview-date-num">19</div></div>
+                <div class="preview-info">
+                    <div class="preview-venue">TD Garden</div>
+                    <div class="preview-city">Boston, MA</div>
+                </div>
+                <span class="preview-status matched">✓ Venue Match</span>
+            </div>
+
+            <div class="preview-row">
+                <div class="preview-date"><div class="preview-day">Thu</div><div class="preview-date-num">20</div></div>
+                <div class="preview-info">
+                    <div class="preview-venue">MGM Music Hall</div>
+                    <div class="preview-city">Boston, MA</div>
+                </div>
+                <span class="preview-status new">New Venue</span>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="resetUpload()">← Change File</button>
+                <button class="btn btn-primary" onclick="confirmImport()">✓ Import 6 Shows</button>
+            </div>
+        </div>
+    </main>
+
+    <nav class="tab-bar">
+        <a href="day-sheet.html" class="tab"><div class="tab-icon">📅</div><div class="tab-label">Day Sheet</div></a>
+        <a href="calendar.html" class="tab"><div class="tab-icon">🗓️</div><div class="tab-label">Calendar</div></a>
+        <a href="expenses.html" class="tab"><div class="tab-icon">💰</div><div class="tab-label">Expenses</div></a>
+        <a href="chat.html" class="tab"><div class="tab-icon">💬</div><div class="tab-label">Chat</div></a>
+        <a href="profile.html" class="tab"><div class="tab-icon">👤</div><div class="tab-label">Profile</div></a>
+    </nav>
+
+    <script>
+        function openDrawer() { document.getElementById('drawer').classList.add('active'); document.getElementById('drawerOverlay').classList.add('active'); }
+        function closeDrawer() { document.getElementById('drawer').classList.remove('active'); document.getElementById('drawerOverlay').classList.remove('active'); }
+        function triggerUpload() { document.getElementById('fileInput').click(); }
+        function selectOption(el) { document.querySelectorAll('.import-option').forEach(o => o.classList.remove('selected')); el.classList.add('selected'); }
+        function showHelp() { showToast('Upload Excel, PDF, or CSV with your tour dates. AI extracts cities, venues, and dates automatically.'); }
+        
+        function handleFile(input) {
+            if (input.files && input.files[0]) {
+                showToast('📄 Reading file...');
+                setTimeout(() => {
+                    document.getElementById('uploadZone').style.display = 'none';
+                    document.querySelectorAll('.import-option').forEach(o => o.style.display = 'none');
+                    document.querySelector('.section-title').style.display = 'none';
+                    document.getElementById('previewSection').classList.add('active');
+                    showToast('✨ AI found 6 shows!');
+                }, 1500);
+            }
+        }
+        
+        function resetUpload() {
+            document.getElementById('uploadZone').style.display = 'block';
+            document.querySelectorAll('.import-option').forEach(o => o.style.display = 'block');
+            document.querySelector('.section-title').style.display = 'block';
+            document.getElementById('previewSection').classList.remove('active');
+            document.getElementById('fileInput').value = '';
+        }
+        
+        function confirmImport() {
+            showToast('✓ 6 shows imported!');
+            setTimeout(() => window.location.href = 'calendar.html', 1000);
+        }
+        
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.9);color:white;padding:1rem 1.5rem;border-radius:12px;z-index:10001;';
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 1500);
+        }
+    </script>
+
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <nav class="drawer" id="drawer">
+        <div class="drawer-header"><div class="drawer-title">TourFlow</div><div class="drawer-subtitle">TLC World Tour 2026</div></div>
+        <div class="drawer-section">Main</div>
+        <div class="drawer-nav">
+            <a href="day-sheet.html" class="drawer-item"><div class="drawer-icon">📅</div><div>Day Sheet</div></a>
+            <a href="calendar.html" class="drawer-item"><div class="drawer-icon">🗓️</div><div>Calendar</div></a>
+            <a href="guest-list.html" class="drawer-item"><div class="drawer-icon">👥</div><div>Guest List</div></a>
+        </div>
+        <div class="drawer-section">Tools</div>
+        <div class="drawer-nav">
+            <a href="smart-advance.html" class="drawer-item"><div class="drawer-icon">✉️</div><div>Smart Advance</div></a>
+            <a href="route-optimizer.html" class="drawer-item"><div class="drawer-icon">🗺️</div><div>Route Optimizer</div></a>
+            <a href="expenses.html" class="drawer-item"><div class="drawer-icon">💰</div><div>Expenses</div></a>
+            <a href="chat.html" class="drawer-item"><div class="drawer-icon">💬</div><div>Team Chat</div></a>
+        </div>
+        <div class="drawer-section">Account</div>
+        <div class="drawer-nav">
+            <a href="profile.html" class="drawer-item"><div class="drawer-icon">👤</div><div>Profile</div></a>
+            <a href="import-tour.html" class="drawer-item active"><div class="drawer-icon">📥</div><div>Import Tour</div></a>
+        </div>
+    </nav>
+</body>
+</html>

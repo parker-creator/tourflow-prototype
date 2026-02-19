@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TourFlow — Guest List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a25;
+            --bg-card: #1e1e2d;
+            --accent-purple: #8b5cf6;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #22c55e;
+            --accent-orange: #f97316;
+            --accent-red: #ef4444;
+            --accent-yellow: #eab308;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --text-tertiary: #71717a;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .app-header {
+            padding: 0.5rem 1.25rem 1rem;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+        }
+
+        .search-box {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.875rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .filters {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.75rem;
+            scrollbar-width: none;
+        }
+
+        .filters::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-pill {
+            flex-shrink: 0;
+            padding: 0.5rem 0.875rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-pill.active {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            border-color: transparent;
+            color: white;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 1.25rem;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 1.25rem;
+            scrollbar-width: none;
+        }
+
+        .main-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .guest-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .guest-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .guest-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .guest-avatar.checked-in {
+            background: linear-gradient(135deg, var(--accent-green), #16a34a);
+        }
+
+        .guest-info {
+            flex: 1;
+        }
+
+        .guest-name {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.15rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .guest-details {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .pass-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .pass-badge.aaa {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.1));
+            color: var(--accent-purple);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .pass-badge.aa {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(6, 182, 212, 0.1));
+            color: var(--accent-blue);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .pass-badge.guest {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(34, 197, 94, 0.1));
+            color: var(--accent-cyan);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .pass-badge.working {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(234, 179, 8, 0.1));
+            color: var(--accent-orange);
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        .check-in-status {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.25rem;
+        }
+
+        .check-in-btn {
+            padding: 0.4rem 0.75rem;
+            background: var(--accent-green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .check-in-btn:hover {
+            background: #16a34a;
+        }
+
+        .check-in-time {
+            font-size: 0.7rem;
+            color: var(--accent-green);
+        }
+
+        .checked-in-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.4rem 0.75rem;
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent-green);
+        }
+
+        .qr-scanner-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 1.25rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.4);
+            font-size: 1.5rem;
+            z-index: 100;
+            transition: transform 0.2s ease;
+        }
+
+        .qr-scanner-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .qr-scanner-btn:active {
+            transform: scale(0.95);
+        }
+
+        .tab-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 0.75rem 0;
+            background: rgba(18, 18, 26, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+        }
+
+        .tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            cursor: pointer;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            color: var(--text-tertiary);
+            text-decoration: none;
+        }
+
+        .tab:hover {
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .tab.active {
+            color: var(--accent-purple);
+        }
+
+        .tab-icon {
+            font-size: 1.4rem;
+        }
+
+        .tab-label {
+            font-size: 0.65rem;
+            font-weight: 500;
+        }
+
+        .tab.active .tab-label {
+            color: var(--accent-purple);
+            font-weight: 600;
+        }
+
+        /* QR Scanner Modal */
+        .qr-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .qr-modal.active {
+            display: flex;
+        }
+
+        .scanner-frame {
+            width: 280px;
+            height: 280px;
+            border: 2px solid var(--accent-purple);
+            border-radius: 20px;
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .scanner-corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 3px solid var(--accent-purple);
+        }
+
+        .scanner-corner.tl { top: -3px; left: -3px; border-right: none; border-bottom: none; }
+        .scanner-corner.tr { top: -3px; right: -3px; border-left: none; border-bottom: none; }
+        .scanner-corner.bl { bottom: -3px; left: -3px; border-right: none; border-top: none; }
+        .scanner-corner.br { bottom: -3px; right: -3px; border-left: none; border-top: none; }
+
+        .scanner-line {
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: var(--accent-green);
+            box-shadow: 0 0 10px var(--accent-green);
+            animation: scan 2s ease-in-out infinite;
+        }
+
+        @keyframes scan {
+            0%, 100% { top: 10%; }
+            50% { top: 90%; }
+        }
+
+        .scanner-text {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .close-scanner {
+            padding: 0.875rem 2rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: slideUp 0.4s ease forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+
+        /* Drawer */
+        .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 999; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .drawer-overlay.active { opacity: 1; visibility: visible; }
+        .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 280px; background: var(--bg-secondary); border-right: 1px solid var(--border); z-index: 1000; transform: translateX(-100%); transition: transform 0.3s ease; }
+        .drawer.active { transform: translateX(0); }
+        .drawer-header { padding: 1.5rem; border-bottom: 1px solid var(--border); }
+        .drawer-title { font-size: 1.25rem; font-weight: 800; }
+        .drawer-subtitle { font-size: 0.85rem; color: var(--text-secondary); }
+        .drawer-section { font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.1em; padding: 1.5rem 1.5rem 0.5rem; }
+        .drawer-item { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; text-decoration: none; color: inherit; transition: all 0.2s ease; }
+        .drawer-item:hover { background: var(--bg-tertiary); }
+        .drawer-item.active { background: linear-gradient(90deg, rgba(139,92,246,0.2), transparent); border-left: 3px solid var(--accent-purple); }
+        .drawer-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+        .drawer-item.active .drawer-icon { background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); }
+        .drawer-text { font-size: 0.95rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="status-bar">
+        <span>9:41</span>
+        <div>
+            <span>📶</span>
+            <span>📡</span>
+            <span>🔋</span>
+        </div>
+    </div>
+
+    <header class="app-header">
+        <div class="header-top">
+            <div class="page-title">Guest List MSG</div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="showToast('Export guest list')">📤</button>
+                <button class="icon-btn" onclick="showToast('Add guest')">+</button>
+            </div>
+        </div>
+
+        <div class="search-box">
+            <span>🔍</span>
+            <input type="text" placeholder="Search guests..." id="searchInput">
+        </div>
+
+        <div class="filters">
+            <button class="filter-pill active" onclick="toggleFilter(this)">All 45</button>
+            <button class="filter-pill" onclick="toggleFilter(this)">AAA 12</button>
+            <button class="filter-pill" onclick="toggleFilter(this)">AA 8</button>
+            <button class="filter-pill" onclick="toggleFilter(this)">Guest 20</button>
+            <button class="filter-pill" onclick="toggleFilter(this)">Working 5</button>
+        </div>
+    </header>
+
+    <div class="stats-bar">
+        <div class="stat">
+            <div class="stat-value" id="totalCount">45</div>
+            <div class="stat-label">Total</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="checkedInCount">23</div>
+            <div class="stat-label">Checked In</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="remainingCount">22</div>
+            <div class="stat-label">Remaining</div>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <div class="guest-item animate-in" onclick="toggleCheckIn(this)">
+            <div class="guest-avatar">JS</div>
+            <div class="guest-info">
+                <div class="guest-name">
+                    John Smith
+                    <span class="pass-badge aaa">AAA</span>
+                </div>
+                <div class="guest-details">Artist Guest • 2 passes</div>
+            </div>
+            <div class="check-in-status">
+                <div class="checked-in-badge">
+                    ✓ 7:15 PM
+                </div>
+            </div>
+        </div>
+
+        <div class="guest-item animate-in delay-1" onclick="toggleCheckIn(this)">
+            <div class="guest-avatar">SJ</div>
+            <div class="guest-info">
+                <div class="guest-name">
+                    Sarah Johnson
+                    <span class="pass-badge aa">AA</span>
+                </div>
+                <div class="guest-details">Label • 1 pass</div>
+            </div>
+            <div class="check-in-status">
+                <div class="checked-in-badge">
+                    ✓ 6:45 PM
+                </div>
+            </div>
+        </div>
+
+        <div class="guest-item animate-in delay-2" onclick="toggleCheckIn(this)">
+            <div class="guest-avatar">MD</div>
+            <div class="guest-info">
+                <div class="guest-name">
+                    Mike Davis
+                    <span class="pass-badge guest">Guest</span>
+                </div>
+                <div class="guest-details">Manager • 4 passes</div>
+            </div>
+            <div class="check-in-status">
+                <div class="checked-in-badge">
+                    ✓ 7:30 PM
+                </div>
+            </div>
+        </div>
+
+        <div class="guest-item animate-in delay-3" onclick="toggleCheckIn(this)">
+            <div class="guest-avatar">EW</div>
+            <div class="guest-info">
+                <div class="guest-name">
+                    Emma Wilson
+                    <span class="pass-badge aaa">AAA</span>
+                </div>
+                <div class="guest-details">Artist Family • 2 passes</div>
+            </div>
+            <div class="check-in-status">
+                <button class="check-in-btn">Check In</button>
+            </div>
+        </div>
+
+        <div class="guest-item animate-in delay-4" onclick="toggleCheckIn(this)">
+            <div class="guest-avatar">CL</div>
+            <div class="guest-info">
+                <div class="guest-name">
+                    Chris Lee
+                    <span class="pass-badge working">Working</span>
+                </div>
+                <div class="guest-details">Photographer • 1 pass</div>
+            </div>
+            <div class="check-in-status">
+                <button class="check-in-btn">Check In</button>
+            </div>
+        </div>
+
+        <div class="guest-item" onclick="toggleCheckIn(this)">
+            <div class="guest-avatar">AP</div>
+            <div class="guest-info">
+                <div class="guest-name">
+                    Amanda Parker
+                    <span class="pass-badge guest">Guest</span>
+                </div>
+                <div class="guest-details">Promoter • 2 passes</div>
+            </div>
+            <div class="check-in-status">
+                <button class="check-in-btn">Check In</button>
+            </div>
+        </div>
+
+        <div class="guest-item" onclick="toggleCheckIn(this)">
+            <div class="guest-avatar">RB</div>
+            <div class="guest-info">
+                <div class="guest-name">
+                    Robert Brown
+                    <span class="pass-badge aa">AA</span>
+                </div>
+                <div class="guest-details">Radio • 1 pass</div>
+            </div>
+            <div class="check-in-status">
+                <div class="checked-in-badge">
+                    ✓ 7:05 PM
+                </div>
+            </div>
+        </div>
+
+        <div class="guest-item" onclick="toggleCheckIn(this)">
+            <div class="guest-avatar">LK</div>
+            <div class="guest-info">
+                <div class="guest-name">
+                    Lisa Kim
+                    <span class="pass-badge aaa">AAA</span>
+                </div>
+                <div class="guest-details">VIP • 2 passes</div>
+            </div>
+            <div class="check-in-status">
+                <button class="check-in-btn">Check In</button>
+            </div>
+        </div>
+    </main>
+
+    <button class="qr-scanner-btn" onclick="openScanner()">📷</button>
+
+    <div class="qr-modal" id="qrModal">
+        <div class="scanner-frame">
+            <div class="scanner-corner tl"></div>
+            <div class="scanner-corner tr"></div>
+            <div class="scanner-corner bl"></div>
+            <div class="scanner-corner br"></div>
+            <div class="scanner-line"></div>
+        </div>
+        <div class="scanner-text">Align QR code within frame</div>
+        <button class="close-scanner" onclick="closeScanner()">Cancel</button>
+    </div>
+
+    <nav class="tab-bar">
+        <a href="day-sheet.html" class="tab">
+            <div class="tab-icon">📅</div>
+            <div class="tab-label">Day Sheet</div>
+        </a>
+        <a href="calendar.html" class="tab">
+            <div class="tab-icon">🗓️</div>
+            <div class="tab-label">Calendar</div>
+        </a>
+        <a href="expenses.html" class="tab">
+            <div class="tab-icon">💰</div>
+            <div class="tab-label">Expenses</div>
+        </a>
+        <a href="chat.html" class="tab">
+            <div class="tab-icon">💬</div>
+            <div class="tab-label">Chat</div>
+        </a>
+        <a href="profile.html" class="tab">
+            <div class="tab-icon">👤</div>
+            <div class="tab-label">Profile</div>
+        </a>
+    </nav>
+
+    <script>
+        let checkedIn = 23;
+        let total = 45;
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0, 0, 0, 0.9);
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 12px;
+                font-size: 0.9rem;
+                z-index: 10000;
+                animation: fadeIn 0.2s ease;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 1500);
+        }
+
+        function toggleFilter(btn) {
+            document.querySelectorAll('.filter-pill').forEach(pill => pill.classList.remove('active'));
+            btn.classList.add('active');
+            showToast(`Filter: ${btn.textContent}`);
+        }
+
+        function toggleCheckIn(element) {
+            const statusDiv = element.querySelector('.check-in-status');
+            const avatar = element.querySelector('.guest-avatar');
+            const isCheckedIn = statusDiv.querySelector('.checked-in-badge');
+
+            if (isCheckedIn) {
+                // Uncheck
+                statusDiv.innerHTML = '<button class="check-in-btn">Check In</button>';
+                avatar.classList.remove('checked-in');
+                checkedIn--;
+            } else {
+                // Check in
+                const now = new Date();
+                const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+                statusDiv.innerHTML = `<div class="checked-in-badge">✓ ${time}</div>`;
+                avatar.classList.add('checked-in');
+                checkedIn++;
+                showToast('Checked in!');
+            }
+
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('checkedInCount').textContent = checkedIn;
+            document.getElementById('remainingCount').textContent = total - checkedIn;
+        }
+
+        function openScanner() {
+            document.getElementById('qrModal').classList.add('active');
+            // Simulate scan after 3 seconds
+            setTimeout(() => {
+                if (document.getElementById('qrModal').classList.contains('active')) {
+                    closeScanner();
+                    showToast('QR Scanned: John Smith checked in!');
+                    checkedIn++;
+                    updateStats();
+                }
+            }, 3000);
+        }
+
+        function closeScanner() {
+            document.getElementById('qrModal').classList.remove('active');
+        }
+
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const term = e.target.value.toLowerCase();
+            document.querySelectorAll('.guest-item').forEach(item => {
+                const name = item.querySelector('.guest-name').textContent.toLowerCase();
+                if (name.includes(term)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+
+        function openDrawer() { document.getElementById('drawer').classList.add('active'); document.getElementById('drawerOverlay').classList.add('active'); }
+        function closeDrawer() { document.getElementById('drawer').classList.remove('active'); document.getElementById('drawerOverlay').classList.remove('active'); }
+    </script>
+
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <nav class="drawer" id="drawer">
+        <div class="drawer-header"><div class="drawer-title">TourFlow</div><div class="drawer-subtitle">TLC World Tour 2026</div></div>
+        <div class="drawer-section">Main</div>
+        <div class="drawer-nav">
+            <a href="day-sheet.html" class="drawer-item"><div class="drawer-icon">📅</div><div class="drawer-text">Day Sheet</div></a>
+            <a href="calendar.html" class="drawer-item"><div class="drawer-icon">🗓️</div><div class="drawer-text">Calendar</div></a>
+            <a href="guest-list.html" class="drawer-item active"><div class="drawer-icon">👥</div><div class="drawer-text">Guest List</div></a>
+        </div>
+        <div class="drawer-section">Tools</div>
+        <div class="drawer-nav">
+            <a href="smart-advance.html" class="drawer-item"><div class="drawer-icon">✉️</div><div class="drawer-text">Smart Advance</div></a>
+            <a href="route-optimizer.html" class="drawer-item"><div class="drawer-icon">🗺️</div><div class="drawer-text">Route Optimizer</div></a>
+            <a href="expenses.html" class="drawer-item"><div class="drawer-icon">💰</div><div class="drawer-text">Expenses</div></a>
+            <a href="chat.html" class="drawer-item"><div class="drawer-icon">💬</div><div class="drawer-text">Team Chat</div></a>
+        </div>
+        <div class="drawer-section">Account</div>
+        <div class="drawer-nav">
+            <a href="profile.html" class="drawer-item"><div class="drawer-icon">👤</div><div class="drawer-text">Profile</div></a>
+            <a href="import-tour.html" class="drawer-item"><div class="drawer-icon">📥</div><div class="drawer-text">Import Tour</div></a>
+        </div>
+    </nav>
+</body>
+</html>
