@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TourFlow — Long Haul Planner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root { --bg-primary: #0a0a0f; --bg-secondary: #12121a; --bg-tertiary: #1a1a25; --bg-card: #1e1e2d; --accent-purple: #8b5cf6; --accent-blue: #3b82f6; --accent-cyan: #06b6d4; --accent-green: #22c55e; --accent-orange: #f97316; --accent-red: #ef4444; --text-primary: #ffffff; --text-secondary: #a1a1aa; --text-tertiary: #71717a; --border: rgba(255,255,255,0.08); }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; background: var(--bg-primary); color: var(--text-primary); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+        .status-bar { display: flex; justify-content: space-between; padding: 0.75rem 1.5rem; font-size: 0.85rem; font-weight: 600; }
+        .app-header { padding: 0.5rem 1.25rem 1rem; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .page-title { font-size: 1.4rem; font-weight: 700; }
+        .back-btn { width: 40px; height: 40px; border-radius: 10px; background: var(--bg-tertiary); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-primary); font-size: 1.3rem; text-decoration: none; }
+        
+        /* Drawer */
+        .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 999; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .drawer-overlay.active { opacity: 1; visibility: visible; }
+        .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 280px; background: var(--bg-secondary); border-right: 1px solid var(--border); z-index: 1000; transform: translateX(-100%); transition: transform 0.3s ease; }
+        .drawer.active { transform: translateX(0); }
+        .drawer-header { padding: 1.5rem; border-bottom: 1px solid var(--border); }
+        .drawer-title { font-size: 1.25rem; font-weight: 800; }
+        .drawer-subtitle { font-size: 0.85rem; color: var(--text-secondary); }
+        .drawer-section { font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.1em; padding: 1.5rem 1.5rem 0.5rem; }
+        .drawer-item { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; text-decoration: none; color: inherit; }
+        .drawer-item:hover { background: var(--bg-tertiary); }
+        .drawer-item.active { background: linear-gradient(90deg, rgba(139,92,246,0.2), transparent); border-left: 3px solid var(--accent-purple); }
+        .drawer-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+        .drawer-item.active .drawer-icon { background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); }
+        
+        .main-content { flex: 1; overflow-y: auto; padding: 0 1.25rem 2rem; scrollbar-width: none; }
+        .main-content::-webkit-scrollbar { display: none; }
+        
+        /* Route Overview */
+        .route-overview { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 1.5rem; margin-bottom: 1rem; }
+        .route-cities { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+        .route-city { text-align: center; }
+        .city-name-lg { font-size: 1.2rem; font-weight: 700; }
+        .city-date { font-size: 0.75rem; color: var(--text-secondary); }
+        .route-arrow { color: var(--accent-purple); font-size: 1.5rem; }
+        .route-stats { display: flex; gap: 1rem; justify-content: center; }
+        .route-stat { text-align: center; padding: 0.75rem 1rem; background: var(--bg-tertiary); border-radius: 10px; }
+        .stat-value { font-size: 1.3rem; font-weight: 700; color: var(--accent-orange); }
+        .stat-label { font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; }
+        
+        /* Warning Banner */
+        .warning-banner { background: linear-gradient(90deg, rgba(239,68,68,0.2), rgba(249,115,22,0.1)); border: 1px solid rgba(239,68,68,0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem; }
+        .warning-icon { font-size: 1.3rem; }
+        .warning-text { font-size: 0.9rem; }
+        .warning-text strong { color: var(--accent-red); }
+        
+        /* Hotel Tiers Config */
+        .section-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .edit-tiers { font-size: 0.75rem; color: var(--accent-blue); cursor: pointer; }
+        
+        .tier-options { display: flex; gap: 0.5rem; margin-bottom: 1rem; overflow-x: auto; scrollbar-width: none; }
+        .tier-options::-webkit-scrollbar { display: none; }
+        .tier-pill { flex-shrink: 0; padding: 0.6rem 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 100px; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; }
+        .tier-pill.active { background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); border-color: transparent; }
+        .tier-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+        
+        /* Stop Suggestions */
+        .stop-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; margin-bottom: 0.75rem; }
+        .stop-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem; }
+        .stop-location { display: flex; align-items: center; gap: 0.75rem; }
+        .stop-number { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; }
+        .stop-city { font-size: 1.1rem; font-weight: 700; }
+        .stop-miles { font-size: 0.8rem; color: var(--text-secondary); }
+        .stop-time { font-size: 0.75rem; color: var(--text-tertiary); background: var(--bg-tertiary); padding: 0.3rem 0.6rem; border-radius: 6px; }
+        
+        .hotel-suggestion { display: flex; gap: 0.75rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+        .hotel-option { flex: 1; padding: 0.75rem; background: var(--bg-tertiary); border-radius: 10px; text-align: center; cursor: pointer; transition: all 0.2s ease; }
+        .hotel-option:hover { border-color: var(--accent-purple); }
+        .hotel-option.selected { background: rgba(34,197,94,0.15); border: 1px solid var(--accent-green); }
+        .hotel-tier { font-size: 0.7rem; text-transform: uppercase; font-weight: 600; margin-bottom: 0.25rem; }
+        .hotel-tier.budget { color: #22c55e; }
+        .hotel-tier.mid { color: #3b82f6; }
+        .hotel-tier.premium { color: #a855f7; }
+        .hotel-tier.dayroom { color: #f97316; }
+        .hotel-name { font-size: 0.8rem; font-weight: 600; }
+        .hotel-price { font-size: 0.75rem; color: var(--text-secondary); }
+        
+        .why-here { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.75rem; padding: 0.75rem; background: rgba(139,92,246,0.1); border-radius: 8px; }
+        
+        /* Action Button */
+        .apply-btn { width: 100%; padding: 1.25rem; background: linear-gradient(135deg, var(--accent-green), #16a34a); border: none; border-radius: 16px; color: white; font-size: 1.1rem; font-weight: 700; cursor: pointer; margin-top: 1rem; }
+        
+        .tab-bar { display: flex; justify-content: space-around; padding: 0.75rem 0; background: rgba(18,18,26,0.95); backdrop-filter: blur(20px); border-top: 1px solid var(--border); }
+        .tab { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.25rem 0.75rem; border-radius: 12px; transition: all 0.2s ease; color: var(--text-tertiary); text-decoration: none; }
+        .tab:hover { background: rgba(139,92,246,0.1); }
+        .tab.active { color: var(--accent-purple); }
+        .tab-icon { font-size: 1.4rem; }
+        .tab-label { font-size: 0.65rem; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <nav class="drawer" id="drawer">
+        <div class="drawer-header"><div class="drawer-title">TourFlow</div><div class="drawer-subtitle">Long Haul Planner</div></div>
+        <div class="drawer-section">Main</div>
+        <div class="drawer-nav">
+            <a href="day-sheet.html" class="drawer-item"><div class="drawer-icon">📅</div><div class="drawer-text">Day Sheet</div></a>
+            <a href="calendar.html" class="drawer-item"><div class="drawer-icon">🗓️</div><div class="drawer-text">Calendar</div></a>
+            <a href="guest-list.html" class="drawer-item"><div class="drawer-icon">👥</div><div class="drawer-text">Guest List</div></a>
+        </div>
+        <div class="drawer-section">Tools</div>
+        <div class="drawer-nav">
+            <a href="smart-advance.html" class="drawer-item"><div class="drawer-icon">✉️</div><div class="drawer-text">Smart Advance</div></a>
+            <a href="route-optimizer.html" class="drawer-item"><div class="drawer-icon">🗺️</div><div class="drawer-text">Route Optimizer</div></a>
+            <a href="expenses.html" class="drawer-item"><div class="drawer-icon">💰</div><div class="drawer-text">Expenses</div></a>
+            <a href="chat.html" class="drawer-item"><div class="drawer-icon">💬</div><div class="drawer-text">Team Chat</div></a>
+        </div>
+        <div class="drawer-section">Account</div>
+        <div class="drawer-nav">
+            <a href="profile.html" class="drawer-item"><div class="drawer-icon">👤</div><div class="drawer-text">Profile</div></a>
+            <a href="import-tour.html" class="drawer-item"><div class="drawer-icon">📥</div><div class="drawer-text">Import Tour</div></a>
+        </div>
+    </nav>
+
+    <div class="status-bar"><span>9:41</span><div><span>📶</span><span>📡</span><span>🔋</span></div></div>
+
+    <header class="app-header">
+        <div class="header-top">
+            <a href="route-optimizer.html" class="back-btn">‹</a>
+            <div class="page-title">Long Haul Planner</div>
+            <button class="back-btn" style="margin-left:auto;" onclick="openDrawer()">☰</button>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Route Overview -->
+        <div class="route-overview">
+            <div class="route-cities">
+                <div class="route-city">
+                    <div class="city-name-lg">Charlotte</div>
+                    <div class="city-date">Feb 28</div>
+                </div>
+                <div class="route-arrow">→</div>
+                <div class="route-city">
+                    <div class="city-name-lg">Dallas</div>
+                    <div class="city-date">Mar 2</div>
+                </div>
+            </div>
+            <div class="route-stats">
+                <div class="route-stat"><div class="stat-value">1,025</div><div class="stat-label">Miles</div></div>
+                <div class="route-stat"><div class="stat-value">16.5</div><div class="stat-label">Hours</div></div>
+                <div class="route-stat"><div class="stat-value">2</div><div class="stat-label">Nights</div></div>
+            </div>
+        </div>
+
+        <!-- Warning -->
+        <div class="warning-banner">
+            <span class="warning-icon">⚠️</span>
+            <div class="warning-text"><strong>DOT Violation Risk:</strong> This drive exceeds 11 hours. Overnight stop required.</div>
+        </div>
+
+        <!-- Route Alerts -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 1rem; margin-bottom: 1rem;">
+            <div style="font-size: 0.75rem; color: var(--text-tertiary); text-transform: uppercase; margin-bottom: 0.75rem; font-weight: 700;">🚨 Route Alerts</div>
+            <div style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: rgba(249,115,22,0.1); border-radius: 10px; border-left: 3px solid var(--accent-orange);">
+                <span style="font-size: 1.2rem;">🚧</span>
+                <div>
+                    <div style="font-size: 0.9rem; font-weight: 600;">I-20 West Construction</div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);">Birmingham area • ~15 min delay • Lane closures</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hotel Tier Filter -->
+        <div class="section-title">
+            <span>Crew Hotel Preference</span>
+            <span class="edit-tiers" onclick="showToast('Configure your hotel tiers in Settings')">⚙️ Configure</span>
+        </div>
+        
+        <div class="tier-options">
+            <button class="tier-pill" onclick="selectTier(this)"><span class="dot" style="background:#f97316;"></span>Day Room Only</button>
+            <button class="tier-pill active" onclick="selectTier(this)"><span class="dot" style="background:#3b82f6;"></span>Mid Tier</button>
+            <button class="tier-pill" onclick="selectTier(this)"><span class="dot" style="background:#a855f7;"></span>Premium</button>
+            <button class="tier-pill" onclick="selectTier(this)"><span class="dot" style="background:#22c55e;"></span>Budget OK</button>
+        </div>
+
+        <!-- Stop 1 -->
+        <div class="stop-card">
+            <div class="stop-header">
+                <div class="stop-location">
+                    <div class="stop-number">1</div>
+                    <div>
+                        <div class="stop-city">Atlanta, GA</div>
+                        <div class="stop-miles">245 miles from Charlotte</div>
+                    </div>
+                </div>
+                <div class="stop-time">~4 hr drive</div>
+            </div>
+            
+            <div class="hotel-suggestion">
+                <div class="hotel-option" onclick="selectHotel(this)">
+                    <div class="hotel-tier dayroom">Day Room</div>
+                    <div class="hotel-name">Drury Inn Smyrna</div>
+                    <div class="hotel-price">$89 • 6hr block</div>
+                </div>
+                <div class="hotel-option selected" onclick="selectHotel(this)">
+                    <div class="hotel-tier mid">Mid Tier</div>
+                    <div class="hotel-name">Hampton Inn Midtown</div>
+                    <div class="hotel-price">$149 • Buses OK</div>
+                </div>
+                <div class="hotel-option" onclick="selectHotel(this)">
+                    <div class="hotel-tier premium">Premium</div>
+                    <div class="hotel-name">Atlanta Marriott</div>
+                    <div class="hotel-price">$229 • Pool + Gym</div>
+                </div>
+            </div>
+            
+            <!-- Weather & Road Conditions -->
+            <div style="display: flex; gap: 0.75rem; margin-top: 0.75rem;">
+                <div style="flex: 1; padding: 0.75rem; background: var(--bg-tertiary); border-radius: 10px;">
+                    <div style="font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; margin-bottom: 0.25rem;">🌤️ Weather</div>
+                    <div style="font-size: 0.9rem; font-weight: 600;">62°F Clear</div>
+                    <div style="font-size: 0.75rem; color: var(--accent-green);">✓ Good conditions</div>
+                </div>
+                <div style="flex: 1; padding: 0.75rem; background: var(--bg-tertiary); border-radius: 10px;">
+                    <div style="font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; margin-bottom: 0.25rem;">🛣️ I-85 South</div>
+                    <div style="font-size: 0.9rem; font-weight: 600;">Normal</div>
+                    <div style="font-size: 0.75rem; color: var(--accent-green);">✓ No delays</div>
+                </div>
+            </div>
+            <div class="why-here">💡 <strong>Why here:</strong> Good halfway point. Hampton has bus parking (call ahead). Close to I-85 for quick morning departure.</div>
+        </div>
+
+        <!-- Stop 2 -->
+        <div class="stop-card">
+            <div class="stop-header">
+                <div class="stop-location">
+                    <div class="stop-number">2</div>
+                    <div>
+                        <div class="stop-city">Birmingham, AL</div>
+                        <div class="stop-miles">385 miles from Atlanta</div>
+                    </div>
+                </div>
+                <div class="stop-time">~6 hr drive</div>
+            </div>
+            
+            <div class="hotel-suggestion">
+                <div class="hotel-option" onclick="selectHotel(this)">
+                    <div class="hotel-tier dayroom">Day Room</div>
+                    <div class="hotel-name">Pilot Shower</div>
+                    <div class="hotel-price">$15 • Drivers only</div>
+                </div>
+                <div class="hotel-option selected" onclick="selectHotel(this)">
+                    <div class="hotel-tier mid">Mid Tier</div>
+                    <div class="hotel-name">Holiday Inn Express</div>
+                    <div class="hotel-price">$119 • Truck parking</div>
+                </div>
+                <div class="hotel-option" onclick="selectHotel(this)">
+                    <div class="hotel-tier premium">Premium</div>
+                    <div class="hotel-name">Grand Bohemian</div>
+                    <div class="hotel-price">$189 • Downtown</div>
+                </div>
+            </div>
+            
+            <!-- Weather & Road Conditions -->
+            <div style="display: flex; gap: 0.75rem; margin-top: 0.75rem;">
+                <div style="flex: 1; padding: 0.75rem; background: var(--bg-tertiary); border-radius: 10px;">
+                    <div style="font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; margin-bottom: 0.25rem;">🌙 Weather</div>
+                    <div style="font-size: 0.9rem; font-weight: 600;">58°F Clear</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">10% rain overnight</div>
+                </div>
+                <div style="flex: 1; padding: 0.75rem; background: var(--bg-tertiary); border-radius: 10px;">
+                    <div style="font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; margin-bottom: 0.25rem;">🛣️ I-20 West</div>
+                    <div style="font-size: 0.9rem; font-weight: 600;">Construction</div>
+                    <div style="font-size: 0.75rem; color: var(--accent-orange);">⚠️ 15 min delay</div>
+                </div>
+            </div>
+            <div class="why-here">💡 <strong>Why here:</strong> Required DOT rest stop. Holiday Inn has large lot (2 buses + trailer fit). Avoid downtown hotels — tight turns.</div>
+        </div>
+
+        <!-- Final Leg -->
+        <div class="stop-card" style="background: linear-gradient(135deg, rgba(34,197,94,0.1), rgba(6,182,212,0.05)); border-color: rgba(34,197,94,0.3);">
+            <div class="stop-header">
+                <div class="stop-location">
+                    <div class="stop-number" style="background: var(--accent-green);">✓</div>
+                    <div>
+                        <div class="stop-city">Dallas, TX</div>
+                        <div class="stop-miles">395 miles from Birmingham</div>
+                    </div>
+                </div>
+                <div class="stop-time">~6.5 hr drive</div>
+            </div>
+            <!-- Weather & Road Conditions -->
+            <div style="display: flex; gap: 0.75rem; margin-top: 0.75rem;">
+                <div style="flex: 1; padding: 0.75rem; background: var(--bg-tertiary); border-radius: 10px;">
+                    <div style="font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; margin-bottom: 0.25rem;">☀️ Weather</div>
+                    <div style="font-size: 0.9rem; font-weight: 600;">71°F Sunny</div>
+                    <div style="font-size: 0.75rem; color: var(--accent-green);">✓ Perfect day</div>
+                </div>
+                <div style="flex: 1; padding: 0.75rem; background: var(--bg-tertiary); border-radius: 10px;">
+                    <div style="font-size: 0.7rem; color: var(--text-tertiary); text-transform: uppercase; margin-bottom: 0.25rem;">🛣️ I-30 West</div>
+                    <div style="font-size: 0.9rem; font-weight: 600;">Normal</div>
+                    <div style="font-size: 0.75rem; color: var(--accent-green);">✓ Clear to Dallas</div>
+                </div>
+            </div>
+            <div class="why-here" style="background: rgba(34,197,94,0.15);">🎯 <strong>Arrive:</strong> Mar 2, 2:00 PM — Perfect for 4 PM load-in at American Airlines Center</div>
+        </div>
+
+        <button class="apply-btn" onclick="saveRoute()">✓ Save Route with These Stops</button>
+    </main>
+
+    <nav class="tab-bar">
+        <a href="day-sheet.html" class="tab"><div class="tab-icon">📅</div><div class="tab-label">Day Sheet</div></a>
+        <a href="calendar.html" class="tab"><div class="tab-icon">🗓️</div><div class="tab-label">Calendar</div></a>
+        <a href="expenses.html" class="tab"><div class="tab-icon">💰</div><div class="tab-label">Expenses</div></a>
+        <a href="chat.html" class="tab"><div class="tab-icon">💬</div><div class="tab-label">Chat</div></a>
+        <a href="profile.html" class="tab"><div class="tab-icon">👤</div><div class="tab-label">Profile</div></a>
+    </nav>
+
+    <script>
+        function openDrawer() { document.getElementById('drawer').classList.add('active'); document.getElementById('drawerOverlay').classList.add('active'); }
+        function closeDrawer() { document.getElementById('drawer').classList.remove('active'); document.getElementById('drawerOverlay').classList.remove('active'); }
+        
+        function selectTier(el) {
+            document.querySelectorAll('.tier-pill').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+        }
+        
+        function selectHotel(el) {
+            el.parentElement.querySelectorAll('.hotel-option').forEach(h => h.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+        
+        function saveRoute() {
+            showToast('✓ Route saved! Added to calendar.');
+            setTimeout(() => window.location.href = 'calendar.html', 1000);
+        }
+        
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.9);color:white;padding:1rem 1.5rem;border-radius:12px;z-index:10001;';
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 1500);
+        }
+    </script>
+</body>
+</html>
